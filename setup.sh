@@ -197,11 +197,10 @@ else
     ok "clings 安装完成: $(clings --version 2>/dev/null || echo 'ok')"
 fi
 
-# 4.5 WSL 环境终端超链接兼容修复
-# 背景: clings 默认输出 OSC 8 `file:///home/...` 超链接，在 Windows VS Code + WSL 中
-# Ctrl+Click 会把 Linux 路径交给 Windows 外壳打开，触发「系统找不到指定的文件 (0x2)」。
-# 在 WSL 中改为输出纯相对路径，VS Code 可直接按工作区路径定位并在编辑器内打开。
-patch_clings_wsl_hyperlink() {
+# 4.5 clings 编辑器跳转与 WSL 终端超链接兼容修复
+# 1) 在 WSL 中将 OSC 8 `file:///home/...` 改为纯相对路径，避免 Windows VS Code Ctrl+Click 报 0x2；
+# 2) 修复 watch 列表按 Enter 跳题时未自动调用 _open_in_editor 的体验缺口。
+patch_clings_ux() {
     local clings_bin clings_py patch_status
     clings_bin="$(command -v clings || true)"
     [ -n "$clings_bin" ] || return 0
@@ -211,28 +210,32 @@ patch_clings_wsl_hyperlink() {
         clings_py="python3"
     fi
 
-    patch_status="$("$clings_py" - <<'PY' 2>/dev/null || echo "FAILED"
+    patch_status="$(PLATFORM="$PLATFORM" "$clings_py" - <<'PY' 2>/dev/null || echo "FAILED"
 import inspect
+import os
 import py_compile
 from pathlib import Path
 import clings.utils as u
+import clings.commands.watch as w
 
-p = Path(inspect.getfile(u))
-text = p.read_text(encoding="utf-8")
-marker = "# [clings-uestc] WSL terminal hyperlink compatibility"
-if marker in text:
-    print("ALREADY_PATCHED")
-    raise SystemExit(0)
+results = []
 
-old = '''def terminal_hyperlink(path: Path, display: str | None = None) -> str:
+# Patch 1: WSL terminal hyperlink compatibility (only needed on WSL)
+if os.environ.get("PLATFORM") == "wsl":
+    p = Path(inspect.getfile(u))
+    text = p.read_text(encoding="utf-8")
+    marker = "# [clings-uestc] WSL terminal hyperlink compatibility"
+    if marker in text:
+        results.append("WSL_OK")
+    else:
+        old = '''def terminal_hyperlink(path: Path, display: str | None = None) -> str:
     """Create an OSC 8 terminal hyperlink for clickable file paths."""
     abs_path = path.resolve()
     if display is None:
         display = str(path)
     uri = abs_path.as_uri()
     return f"\\x1b]8;;{uri}\\x1b\\\\{display}\\x1b]8;;\\x1b\\\\"'''
-
-new = '''def _is_wsl() -> bool:
+        new = '''def _is_wsl() -> bool:
     if "WSL_DISTRO_NAME" in os.environ or "WSL_INTEROP" in os.environ:
         return True
     try:
@@ -251,41 +254,70 @@ def terminal_hyperlink(path: Path, display: str | None = None) -> str:
         return display
     uri = abs_path.as_uri()
     return f"\\x1b]8;;{uri}\\x1b\\\\{display}\\x1b]8;;\\x1b\\\\"'''
+        if old in text:
+            try:
+                p.write_text(text.replace(old, new, 1), encoding="utf-8")
+                py_compile.compile(str(p), doraise=True)
+                results.append("WSL_PATCHED")
+            except OSError:
+                results.append("READONLY")
+        else:
+            results.append("WSL_SKIPPED")
 
-if old not in text:
-    print("SKIPPED")
-    raise SystemExit(0)
+# Patch 2: Open editor when jumping to an exercise from `l` list view
+pw = Path(inspect.getfile(w))
+wtext = pw.read_text(encoding="utf-8")
+wmarker = "# [clings-uestc] open editor on list jump"
+if wmarker in wtext:
+    results.append("JUMP_OK")
+else:
+    wold = '''                        state.jump_to(ex_item["name"])
+                        in_list_mode = False
+                        list_search_query = ""
+                        list_search_active = False
+                        last_mtime = 0.0
+                        _do_run()'''
+    wnew = '''                        state.jump_to(ex_item["name"])
+                        _open_in_editor(state.current_exercise())  # [clings-uestc] open editor on list jump
+                        in_list_mode = False
+                        list_search_query = ""
+                        list_search_active = False
+                        last_mtime = 0.0
+                        _do_run()'''
+    if wold in wtext:
+        try:
+            pw.write_text(wtext.replace(wold, wnew, 1), encoding="utf-8")
+            py_compile.compile(str(pw), doraise=True)
+            results.append("JUMP_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("JUMP_SKIPPED")
 
-try:
-    p.write_text(text.replace(old, new, 1), encoding="utf-8")
-    py_compile.compile(str(p), doraise=True)
-    print("PATCHED")
-except OSError:
-    print("READONLY")
+print(",".join(results) if results else "SKIPPED")
 PY
 )"
     case "$patch_status" in
-        PATCHED)
-            ok "已应用 WSL + VS Code 终端文件点击兼容修复（避免 Ctrl+Click 报 0x2）"
+        *READONLY*)
+            warn "clings 安装目录为只读，跳过交互体验补丁（不影响编译评测，可用 clings watch --edit-cmd code 启动）"
             ;;
-        ALREADY_PATCHED)
-            ok "WSL + VS Code 终端文件点击兼容修复已就绪"
+        *FAILED*)
+            warn "clings 交互体验补丁未能应用（不影响编译评测，可用 clings watch --edit-cmd code 启动）"
             ;;
-        SKIPPED)
-            info "clings 终端超链接实现已更新，跳过 WSL 兼容补丁"
+        *PATCHED*)
+            ok "已应用 clings 交互体验优化（WSL 路径点击兼容 + 列表跳题自动打开编辑器）"
             ;;
-        READONLY)
-            warn "clings 安装目录为只读，跳过超链接补丁（可通过 CLINGS_EDITOR=code clings 自动打开文件）"
+        *OK*)
+            ok "clings 交互体验优化已就绪"
             ;;
         *)
-            warn "WSL 终端超链接兼容补丁未能应用（不影响编译评测，可通过 CLINGS_EDITOR=code clings 自动打开文件）"
+            info "上游 clings 实现已更新，跳过交互补丁"
             ;;
     esac
 }
 
-if [ "$PLATFORM" = "wsl" ]; then
-    patch_clings_wsl_hyperlink
-fi
+patch_clings_ux
 
 # 5. 运行 clings doctor 冒烟自检
 echo ""
@@ -311,11 +343,11 @@ esac
 
 echo ""
 printf "${C_BOLD}下一步开始刷题：${C_RESET}\n"
-echo "  clings                  # 启动交互式刷题模式（保存文件即自动评测）"
-echo "  clings list             # 查看全部 53 道真题进度"
-echo "  clings watch 大一上      # 专刷大一上 C 语言真题（36 题）"
-echo "  clings watch 大一下      # 专刷大一下 数据结构真题（17 题）"
-if [ "$PLATFORM" = "wsl" ] && command -v code >/dev/null 2>&1; then
-    echo ""
-    echo "💡 WSL + VS Code 小技巧：运行 CLINGS_EDITOR=code clings 可在切题时自动用 VS Code 打开当前源码。"
-fi
+echo "  clings watch --edit-cmd code                 # 推荐：自动在 VS Code 打开当前题目文件"
+echo "  clings watch --edit-cmd code --auto-advance  # 连刷：保存通过后自动切到下一题并打开"
+echo "  clings list                                  # 查看全部 53 道真题进度"
+echo "  clings watch 大一上 --edit-cmd code           # 专刷大一上 C 语言真题（36 题）"
+echo "  clings watch 大一下 --edit-cmd code           # 专刷大一下 数据结构真题（17 题）"
+echo ""
+echo "💡 设为永久默认（之后直接敲 clings 就能自动用 VS Code 打开当前题）："
+echo "   echo 'export CLINGS_EDITOR=code' >> ~/.bashrc && source ~/.bashrc"

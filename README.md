@@ -50,16 +50,16 @@
 
 ### 方式一：零本地配置 —— GitHub Codespaces（最省事，强烈推荐）
 
-不想折腾 WSL、MinGW 或环境变量？直接在浏览器里 1 分钟开刷：
+不想折腾 WSL、MinGW 或环境变量？直接在浏览器里 1 分钟开刷（**已预设自动在编辑器打开当前题目**）：
 
 1. 点击本仓库页面右上角的绿色 **`Use this template`** → **`Create a new repository`**，创建一个属于你自己的刷题副本仓库；
 2. 进入你的新仓库，点击绿色 **`<> Code`** → 切换到 **`Codespaces`** 标签页 → 点击 **`Create codespace on main`**；
-3. 等待 1~2 分钟环境自动初始化完成（已预装 `gcc`、`gdb`、`uv`、`clings` 和 VS Code C/C++ 插件）；
+3. 等待 1~2 分钟环境自动初始化完成（已预装 `gcc`、`gdb`、`uv`、`clings` 和 VS Code C/C++ 插件，并默认配置好 `CLINGS_EDITOR=code`）；
 4. 在浏览器下方的终端里直接输入：
    ```bash
    clings
    ```
-5. 打开终端提示的 `.c` 文件，删除 `#error TODO: ...` 并写下你的代码，**按 `Ctrl+S` 保存**，终端立即给出编译与评测结果！
+   VS Code 会**自动在上方编辑器为你打开当前题目的 `.c` 文件**！
 
 ---
 
@@ -73,9 +73,9 @@
 > ```bash
 > sudo apt update && sudo apt install -y build-essential gdb git
 > ```
-> 之后按下面 3 条命令即可开刷（请把仓库克隆到 WSL 自己的 `~` 家目录下，不要放到 `/mnt/c` 或 `/mnt/d`）。
+> 之后按下面步骤开刷（请把仓库克隆到 WSL 自己的 `~` 家目录下，不要放到 `/mnt/c` 或 `/mnt/d`）。
 
-**三步启动：**
+**三步安装 + 启动：**
 
 ```bash
 git clone https://github.com/pigeon160/clings-uestc.git
@@ -83,48 +83,115 @@ cd clings-uestc
 bash setup.sh
 ```
 
-看到 `compiler smoke test: ok` 后，直接输入 `clings` 即可进入交互刷题模式！
+看到 `compiler smoke test: ok` 后，用 VS Code 打开当前目录（`code .`），然后在 VS Code 内置终端里用下面命令启动：
 
-> 💡 **WSL + VS Code 用户推荐**：用 `code .` 在 Remote-WSL 模式下打开本仓库后，可用以下命令实现「切题时自动在编辑器打开对应源码」：
-> ```bash
-> CLINGS_EDITOR=code clings
-> ```
+```bash
+# 推荐：启动即自动在 VS Code 打开当前题目的 .c 文件
+clings watch --edit-cmd code
+```
+
+---
+
+## 新手 60 秒上手教程（必看！）
+
+### 1. 为什么刚打开 `clings` 就看到红色 `compile failed`？
+
+**这是完全正常的！不是环境坏了！**  
+每道未做的题目源码里都故意写了一行 `#error TODO: ...` 作为「未完成占位符」，防止空代码误判通过。你只需要打开对应的 `.c` 文件，**删掉这行 `#error TODO`** 并写上你的代码即可。
+
+### 2. 怎么让 `clings` 自动跳转到题目文件？（别只盯着终端看）
+
+直接运行裸命令 `clings` 时，它默认只在终端打印报错和文件路径，**不会自动弹出编辑器**。请任选以下方式：
+
+- **方法 A（最爽，自动打开并跳转，推荐）**：
+  ```bash
+  # 启动时自动在 VS Code 打开当前题目；换题时也自动打开下一题
+  clings watch --edit-cmd code
+
+  # 进阶连刷：当前题保存通过后，1.2 秒自动跳下一题并打开下一题文件
+  clings watch --edit-cmd code --auto-advance
+  ```
+  > 嫌每次敲 `--edit-cmd code` 太长？把环境变量写进 `~/.bashrc`（macOS 为 `~/.zshrc`）**一劳永逸**，以后直接敲 `clings` 就会自动在 VS Code 打开题目：
+  > ```bash
+  > echo 'export CLINGS_EDITOR=code' >> ~/.bashrc && source ~/.bashrc
+  > ```
+  > （如果你习惯用 `vim` / `cursor` / `nvim`，把 `code` 替换成对应命令即可。）
+
+- **方法 B（终端点击直达）**：  
+  在 VS Code 终端里按住 **`Ctrl + 单击`**（macOS 为 `Cmd + 单击`）点击 `File: exercises/...` 那一行路径，直接跳到对应 `.c` 文件。  
+  > WSL 用户请务必先运行一次 `bash setup.sh`，脚本已内置 WSL 超链接兼容修复，解决点击报 `0x2` 的问题。
+
+- **方法 C（从左侧文件树打开）**：  
+  对照终端显示的 `File: exercises/...` 路径，在 VS Code 左侧资源管理器展开 `exercises/` 点开对应 `.c` 文件。
+
+### 3. 一道题的完整做题流程
+
+1. **读题**：查看打开的 `.c` 文件顶部注释（以及同目录的 `README.md` 讲义），了解输入输出格式或函数原型；
+2. **写代码**：删掉 `#error TODO: ...` 这一行，写出你的实现；
+   - **A 类题**：在 `main()` 中编写完整输入输出；
+   - **B 类题**：只补全要求的函数，**不要改动**同目录的 `common.h`、`harness.c`、`provided.c`；
+3. **保存即评测**：按 **`Ctrl + S`**（macOS `Cmd + S`），终端会自动重新编译并跑完所有测试点；
+   - 若编译报错，**只看第一行 `error:`**；
+   - 若测试不通过，终端会直接打印 `stdin`、`expected` 和你的 `actual` 输出方便对比；
+   - 卡壳时在终端按 **`h`** 看提示，或按 **`t`** 查看所有公开测试用例；
+4. **切下一题**：看到绿色 **`✅ Exercise done!`** 后，在终端按 **`n`** 自动进入下一道未完成题目（开启 `--auto-advance` 时会自动跳转）。
+
+### 4. 想跳过某题 / 直接刷指定某一道题或某套卷？
+
+- **在交互界面里按 `l`**：打开全库题目列表 → 用方向键或 `j`/`k` 上下移动（按 **`/`** 输入关键词搜索，按 **`p`** 只看未做，按 **`d`** 只看已做）→ 按 **`Enter`** 立即跳转到该题！
+- **命令行启动直达**：
+  ```bash
+  clings watch 大一下 --edit-cmd code            # 直接开刷大一下数据结构（17 题）
+  clings watch unit3 --edit-cmd code             # 直接开刷第 3 套卷（2022 期末）
+  clings watch s3_06_sort_kv --edit-cmd code     # 直接跳转到指定单题
+  ```
 
 ---
 
 ## 常用命令速查表
 
-### 1. 交互模式按键（运行 `clings` 后）
+### 1. 交互模式按键（运行 `clings` / `clings watch` 后）
 
 | 按键 | 作用 |
 |---|---|
-| `n` | 当前题通过后，进入下一道未完成题目 |
-| `h` | 查看本题解题提示（建议卡壳 15 分钟以上再按） |
-| `t` | 查看本题的公开测试用例 |
-| `l` | 打开交互式题目列表（`j`/`k` 上下移动，`Enter` 跳转，`/` 搜索） |
+| `n` | 当前题通过后，进入下一道未完成题目（配了 `CLINGS_EDITOR` 时会自动打开新文件） |
+| `h` | 显示/隐藏本题解题提示（建议独立思考 15 分钟后再按） |
+| `t` | 查看本题的全部公开测试用例 |
+| `l` | 打开题目列表（`j`/`k` 或 `↑`/`↓` 移动，`/` 搜索，`p` 未做，`d` 已做，`a` 全部，`Enter` 跳转，`q` 返回） |
 | `r` | 手动重新编译并测试当前题 |
-| `c` | 一键批量检查当前列表中的所有题目 |
+| `c` | 批量检查当前列表中的所有题目并同步进度 |
 | `x` | 重置当前题为初始脚手架（恢复被改乱的代码） |
 | `q` | 退出交互模式 |
 
 ### 2. 终端子命令速查
 
 ```bash
-# 按学期 / 套卷筛选
-clings list                         # 查看全部 53 道题进度
-clings list 大一上                   # 只看大一上 C 语言（36 题）
-clings list 大一下                   # 只看大一下 数据结构（17 题）
-clings watch 大一上                  # 专刷大一上 C 语言
-clings watch 大一下                  # 专刷大一下 数据结构
-clings watch unit3                  # 专刷第 3 套卷（2022 C 语言期末）
-clings check ds                     # 快捷批量检查大一下全部 17 题
+# 交互刷题（推荐搭配 --edit-cmd code 或设置 CLINGS_EDITOR=code）
+clings                                            # 进入交互模式（自动定位下一道未完成题）
+clings watch --edit-cmd code                      # 启动并自动在 VS Code 打开当前题
+clings watch --edit-cmd code --auto-advance       # 自动打开 + 通过后自动切下一题
+clings watch --manual-run                         # 关闭保存自动重跑，改为手动按 r 检查
 
-# 单题调试、重置与环境检查
-clings tests s3_06_sort_kv          # 查看某题的公开测试用例
-clings run ds1_01_circular_queue    # 编译运行某题并打印实际输出
-clings reset s1_01_compare_dates    # 重置某道题到初始未作答状态（依赖 git）
-clings reset progress               # 清空本地刷题进度记录（不删代码）
-clings doctor                       # 检查 gcc / make / Python 环境
+# 按学期 / 套卷 / 单题筛选
+clings list                                       # 查看全部 53 道题进度
+clings list --check                               # 实测全部题目并刷新进度
+clings list 大一上                                 # 只看大一上 C 语言（36 题）
+clings list 大一下                                 # 只看大一下 数据结构（17 题）
+clings watch 大一上 --edit-cmd code                # 专刷大一上 C 语言
+clings watch 大一下 --edit-cmd code                # 专刷大一下 数据结构
+clings watch unit3 --edit-cmd code                # 专刷第 3 套卷（2022 C 语言期末）
+clings check ds                                   # 快捷批量检查大一下全部 17 题
+clings check 6                                    # 按 lesson 编号（6=数据结构经典卷）批量检查
+
+# 单题调试、提示、重置与环境检查
+clings hint s3_06_sort_kv                         # 查看指定题目的解题提示
+clings tests s3_06_sort_kv                        # 查看某题的公开测试用例
+clings run ds1_01_circular_queue                  # 编译运行某题并打印实际输出
+clings run random                                 # 随机抽一道未完成题目运行
+clings reset s1_01_compare_dates                  # 重置某道题到初始未作答状态（依赖 git）
+clings reset progress                             # 清空本地刷题进度记录（不删代码）
+clings score --json                               # 生成完整成绩单 clings_score.json
+clings doctor                                     # 检查 gcc / make / Python 环境
 ```
 
 ### 3. 如何正确查看 `solutions/` 参考答案（防剧透指南）
@@ -134,14 +201,38 @@ clings doctor                       # 检查 gcc / make / Python 环境
 1. **先读同目录 `README.md` 讲义**，独立编写代码并通过 `clings run <题名>` 观察输出；
 2. 卡壳时先按 **`h`** 看提示，或用 `clings tests <题名>` 核对输入输出格式；
 3. 实在没思路或做完后想对比更优写法时，再打开对应的 `solutions/<学期>/<套卷>/<题目录>/<题名>.c`；
-4. 也可以运行 `clings run <题名> --solutions` 查看标准答案在各测试用例上的真实输出，而不会改动你的代码或进度。
+4. 也可以运行 `clings run <题名> --solutions` 查看标准答案在各测试用例上的真实输出，不会改动你的代码或进度。
 
 ---
 
 ## 高频踩坑 FAQ
 
 <details>
-<summary><b>Q1：运行 <code>bash setup.sh</code> 提示未检测到 <code>gcc</code> / <code>clang</code>？</b></summary>
+<summary><b>Q1：打开 <code>clings</code> 后只显示报错，不能自动打开或跳转到那道题？</b></summary>
+
+裸命令 `clings` 默认只在终端里监控和显示报错。你可以用以下任意方式解决：
+1. **自动打开文件**：用 `clings watch --edit-cmd code` 启动，或永久设置环境变量：
+   ```bash
+   echo 'export CLINGS_EDITOR=code' >> ~/.bashrc && source ~/.bashrc
+   ```
+   设置后以后直接敲 `clings` 就能自动在 VS Code 打开当前题！
+2. **跳转到其他题目**：在 `clings` 界面按 **`l`** 打开列表，用方向键或 `/` 搜索选中任意题按 **`Enter`** 跳转；或直接命令行运行 `clings watch <题名或unit> --edit-cmd code`。
+
+</details>
+
+<details>
+<summary><b>Q2：在 WSL 的 VS Code 终端里 <code>Ctrl + 单击</code> <code>File: exercises/...</code> 弹出「打开外部程序时出错 / 系统找不到指定的文件 (0x2)」？</b></summary>
+
+这是因为上游 `clings` 默认输出了带 `file:///home/...` 的终端超链接，Windows 版 VS Code 会把该 URI 交给 Windows 外壳打开，从而找不到 WSL 的 `/home/...` 路径。
+
+**解决方法**：
+1. 在 WSL 仓库目录重新运行一次 `bash setup.sh`（脚本已内置 WSL 兼容补丁，会自动将终端文件路径改为纯相对路径，修复后 `Ctrl + 单击` 即可直接在 VS Code 内打开）；
+2. 确保通过 `code .`（Remote-WSL 模式）打开仓库，并推荐配合 `clings watch --edit-cmd code`（或 `export CLINGS_EDITOR=code`）全自动打开题目文件。
+
+</details>
+
+<details>
+<summary><b>Q3：运行 <code>bash setup.sh</code> 提示未检测到 <code>gcc</code> / <code>clang</code>？</b></summary>
 
 按系统执行对应安装命令后再重新运行 `bash setup.sh`：
 - **Ubuntu / Debian / WSL**：`sudo apt update && sudo apt install -y build-essential gdb git`
@@ -152,7 +243,7 @@ clings doctor                       # 检查 gcc / make / Python 环境
 </details>
 
 <details>
-<summary><b>Q2：安装完成后输入 <code>clings</code> 提示 <code>command not found</code>？</b></summary>
+<summary><b>Q4：安装完成后输入 <code>clings</code> 提示 <code>command not found</code>？</b></summary>
 
 这是因为 `~/.local/bin` 尚未加入当前终端的 `PATH`。执行以下命令即可永久生效：
 - Bash / WSL / Linux：
@@ -167,7 +258,7 @@ clings doctor                       # 检查 gcc / make / Python 环境
 </details>
 
 <details>
-<summary><b>Q3：Windows 下运行 <code>bash setup.sh</code> 报 <code>$'\r': command not found</code>，或路径含中文/空格报错？</b></summary>
+<summary><b>Q5：Windows 下运行 <code>bash setup.sh</code> 报 <code>$'\r': command not found</code>，或路径含中文/空格报错？</b></summary>
 
 1. 仓库已通过 `.gitattributes` 强制统一 LF 换行；若你直接下载了 ZIP 压缩包导致行尾被改成 CRLF，运行一次修复命令：
    ```bash
@@ -178,7 +269,7 @@ clings doctor                       # 检查 gcc / make / Python 环境
 </details>
 
 <details>
-<summary><b>Q4：国内网络拉取 GitHub 或 PyPI 很慢 / 超时怎么办？</b></summary>
+<summary><b>Q6：国内网络拉取 GitHub 或 PyPI 很慢 / 超时怎么办？</b></summary>
 
 `setup.sh` 原生支持环境变量加速：
 ```bash
@@ -195,7 +286,7 @@ bash setup.sh
 </details>
 
 <details>
-<summary><b>Q5：不小心改坏了 <code>harness.c</code> / <code>provided.c</code> / <code>tests/</code> 怎么办？</b></summary>
+<summary><b>Q7：不小心改坏了 <code>harness.c</code> / <code>provided.c</code> / <code>tests/</code> 怎么办？</b></summary>
 
 请只修改题目主 `.c` 文件，不要改动测试驱动与配置文件。如果不小心误改，可用 Git 一键还原：
 ```bash
@@ -206,23 +297,12 @@ git checkout -- tests/          # 还原测试用例目录
 </details>
 
 <details>
-<summary><b>Q6：输出肉眼看着一模一样，为什么还是判 <code>output mismatch</code>？</b></summary>
+<summary><b>Q8：输出肉眼看着一模一样，为什么还是判 <code>output mismatch</code>？</b></summary>
 
 重点排查三点：
 1. **末尾换行符 `\n`**：多数题目要求每行末尾输出 `\n`；
 2. **中英文符号混用**：例如冒号 `:` 与 `：`、括号 `(` 与 `（`、逗号 `,` 与 `，`；
 3. **多余提示语**：仔细核对题目顶部注释与 `clings tests <题名>` 中的期望输出，没要求打印 `"Please input:"` 的题目不要额外打印提示语。
-
-</details>
-
-<details>
-<summary><b>Q7：在 WSL 的 VS Code 终端里 <code>Ctrl + 单击</code> <code>File: exercises/...</code> 弹出「打开外部程序时出错 / 系统找不到指定的文件 (0x2)」？</b></summary>
-
-这是因为上游 `clings` 默认输出了带 `file:///home/...` 的终端超链接，Windows 版 VS Code 会把该 URI 交给 Windows 外壳打开，从而找不到 WSL 的 `/home/...` 路径。
-
-**解决方法**：
-1. 在 WSL 仓库目录重新运行一次 `bash setup.sh`（脚本已内置 WSL 兼容补丁，会自动将终端文件路径改为纯相对路径，修复后 `Ctrl + 单击` 即可直接在 VS Code 内打开）；
-2. 确保通过 `code .`（Remote-WSL 模式）打开仓库，并推荐用 `CLINGS_EDITOR=code clings` 启动，切换题目时会自动打开对应 `.c` 文件，无需手动点击链接。
 
 </details>
 
