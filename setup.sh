@@ -197,6 +197,96 @@ else
     ok "clings 安装完成: $(clings --version 2>/dev/null || echo 'ok')"
 fi
 
+# 4.5 WSL 环境终端超链接兼容修复
+# 背景: clings 默认输出 OSC 8 `file:///home/...` 超链接，在 Windows VS Code + WSL 中
+# Ctrl+Click 会把 Linux 路径交给 Windows 外壳打开，触发「系统找不到指定的文件 (0x2)」。
+# 在 WSL 中改为输出纯相对路径，VS Code 可直接按工作区路径定位并在编辑器内打开。
+patch_clings_wsl_hyperlink() {
+    local clings_bin clings_py patch_status
+    clings_bin="$(command -v clings || true)"
+    [ -n "$clings_bin" ] || return 0
+
+    clings_py="$(head -n 1 "$clings_bin" 2>/dev/null | sed 's/^#!//' | awk '{print $1}')"
+    if [ -z "$clings_py" ] || [ ! -x "$clings_py" ] || echo "$clings_py" | grep -q '/env$'; then
+        clings_py="python3"
+    fi
+
+    patch_status="$("$clings_py" - <<'PY' 2>/dev/null || echo "FAILED"
+import inspect
+import py_compile
+from pathlib import Path
+import clings.utils as u
+
+p = Path(inspect.getfile(u))
+text = p.read_text(encoding="utf-8")
+marker = "# [clings-uestc] WSL terminal hyperlink compatibility"
+if marker in text:
+    print("ALREADY_PATCHED")
+    raise SystemExit(0)
+
+old = '''def terminal_hyperlink(path: Path, display: str | None = None) -> str:
+    """Create an OSC 8 terminal hyperlink for clickable file paths."""
+    abs_path = path.resolve()
+    if display is None:
+        display = str(path)
+    uri = abs_path.as_uri()
+    return f"\\x1b]8;;{uri}\\x1b\\\\{display}\\x1b]8;;\\x1b\\\\"'''
+
+new = '''def _is_wsl() -> bool:
+    if "WSL_DISTRO_NAME" in os.environ or "WSL_INTEROP" in os.environ:
+        return True
+    try:
+        return "microsoft" in Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
+    except OSError:
+        return False
+
+
+def terminal_hyperlink(path: Path, display: str | None = None) -> str:
+    """Create an OSC 8 terminal hyperlink for clickable file paths."""
+    # [clings-uestc] WSL terminal hyperlink compatibility
+    abs_path = path.resolve()
+    if display is None:
+        display = str(path)
+    if _is_wsl() and os.environ.get("CLINGS_OSC8") != "1":
+        return display
+    uri = abs_path.as_uri()
+    return f"\\x1b]8;;{uri}\\x1b\\\\{display}\\x1b]8;;\\x1b\\\\"'''
+
+if old not in text:
+    print("SKIPPED")
+    raise SystemExit(0)
+
+try:
+    p.write_text(text.replace(old, new, 1), encoding="utf-8")
+    py_compile.compile(str(p), doraise=True)
+    print("PATCHED")
+except OSError:
+    print("READONLY")
+PY
+)"
+    case "$patch_status" in
+        PATCHED)
+            ok "已应用 WSL + VS Code 终端文件点击兼容修复（避免 Ctrl+Click 报 0x2）"
+            ;;
+        ALREADY_PATCHED)
+            ok "WSL + VS Code 终端文件点击兼容修复已就绪"
+            ;;
+        SKIPPED)
+            info "clings 终端超链接实现已更新，跳过 WSL 兼容补丁"
+            ;;
+        READONLY)
+            warn "clings 安装目录为只读，跳过超链接补丁（可通过 CLINGS_EDITOR=code clings 自动打开文件）"
+            ;;
+        *)
+            warn "WSL 终端超链接兼容补丁未能应用（不影响编译评测，可通过 CLINGS_EDITOR=code clings 自动打开文件）"
+            ;;
+    esac
+}
+
+if [ "$PLATFORM" = "wsl" ]; then
+    patch_clings_wsl_hyperlink
+fi
+
 # 5. 运行 clings doctor 冒烟自检
 echo ""
 info "正在运行 clings doctor 环境自检..."
@@ -225,3 +315,7 @@ echo "  clings                  # 启动交互式刷题模式（保存文件即�
 echo "  clings list             # 查看全部 53 道真题进度"
 echo "  clings watch 大一上      # 专刷大一上 C 语言真题（36 题）"
 echo "  clings watch 大一下      # 专刷大一下 数据结构真题（17 题）"
+if [ "$PLATFORM" = "wsl" ] && command -v code >/dev/null 2>&1; then
+    echo ""
+    echo "💡 WSL + VS Code 小技巧：运行 CLINGS_EDITOR=code clings 可在切题时自动用 VS Code 打开当前源码。"
+fi

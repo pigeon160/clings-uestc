@@ -85,6 +85,11 @@ bash setup.sh
 
 看到 `compiler smoke test: ok` 后，直接输入 `clings` 即可进入交互刷题模式！
 
+> 💡 **WSL + VS Code 用户推荐**：用 `code .` 在 Remote-WSL 模式下打开本仓库后，可用以下命令实现「切题时自动在编辑器打开对应源码」：
+> ```bash
+> CLINGS_EDITOR=code clings
+> ```
+
 ---
 
 ## 常用命令速查表
@@ -207,6 +212,17 @@ git checkout -- tests/          # 还原测试用例目录
 1. **末尾换行符 `\n`**：多数题目要求每行末尾输出 `\n`；
 2. **中英文符号混用**：例如冒号 `:` 与 `：`、括号 `(` 与 `（`、逗号 `,` 与 `，`；
 3. **多余提示语**：仔细核对题目顶部注释与 `clings tests <题名>` 中的期望输出，没要求打印 `"Please input:"` 的题目不要额外打印提示语。
+
+</details>
+
+<details>
+<summary><b>Q7：在 WSL 的 VS Code 终端里 <code>Ctrl + 单击</code> <code>File: exercises/...</code> 弹出「打开外部程序时出错 / 系统找不到指定的文件 (0x2)」？</b></summary>
+
+这是因为上游 `clings` 默认输出了带 `file:///home/...` 的终端超链接，Windows 版 VS Code 会把该 URI 交给 Windows 外壳打开，从而找不到 WSL 的 `/home/...` 路径。
+
+**解决方法**：
+1. 在 WSL 仓库目录重新运行一次 `bash setup.sh`（脚本已内置 WSL 兼容补丁，会自动将终端文件路径改为纯相对路径，修复后 `Ctrl + 单击` 即可直接在 VS Code 内打开）；
+2. 确保通过 `code .`（Remote-WSL 模式）打开仓库，并推荐用 `CLINGS_EDITOR=code clings` 启动，切换题目时会自动打开对应 `.c` 文件，无需手动点击链接。
 
 </details>
 
