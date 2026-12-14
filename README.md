@@ -146,6 +146,23 @@ clings watch --edit-cmd code
   clings watch s3_06_sort_kv --edit-cmd code     # 直接跳转到指定单题
   ```
 
+### 5. 严判模式（默认）vs 宽判模式（贴近 iCoding 机考）
+
+本项目在运行过 `bash setup.sh` 后支持**双评测模式**（所有命令 `clings` / `clings check` / `clings run` / `clings score` 均生效）：
+
+- **严判模式（默认）**：逐字符精确比对输出，包括行末空格与文末换行符 `\n`，帮助你养成良好的 C 语言输出习惯。
+- **宽判自动提醒**：如果你在默认严判模式下没通过，但**忽略行末空格和文末换行后与标准输出完全一致**，终端会自动提示：
+  > `💡 提示: 你的输出在【宽判模式（忽略行末空格与文末换行）】下已通过！`
+- **开启宽判模式**（忽略每行行末空格与文末多余/缺失换行，但**仍严格校验行内空格与行首空格**，更贴近电子科大 iCoding 机考体验）：
+  ```bash
+  # 单次开启宽判模式
+  CLINGS_LENIENT=1 clings watch --edit-cmd code
+  CLINGS_LENIENT=1 clings check
+
+  # 永久开启宽判模式（macOS zsh 请将 ~/.bashrc 替换为 ~/.zshrc）
+  echo 'export CLINGS_LENIENT=1' >> ~/.bashrc && source ~/.bashrc
+  ```
+
 ---
 
 ## 常用命令速查表
@@ -167,9 +184,10 @@ clings watch --edit-cmd code
 
 ```bash
 # 交互刷题（推荐搭配 --edit-cmd code 或设置 CLINGS_EDITOR=code）
-clings                                            # 进入交互模式（自动定位下一道未完成题）
+clings                                            # 进入交互模式（默认严判，自动定位下一道未完成题）
 clings watch --edit-cmd code                      # 启动并自动在 VS Code 打开当前题
 clings watch --edit-cmd code --auto-advance       # 自动打开 + 通过后自动切下一题
+CLINGS_LENIENT=1 clings watch --edit-cmd code     # 宽判模式（忽略行末空格与文末换行，贴近 iCoding）
 clings watch --manual-run                         # 关闭保存自动重跑，改为手动按 r 检查
 
 # 按学期 / 套卷 / 单题筛选
@@ -300,7 +318,7 @@ git checkout -- tests/          # 还原测试用例目录
 <summary><b>Q8：输出肉眼看着一模一样，为什么还是判 <code>output mismatch</code>？</b></summary>
 
 重点排查三点：
-1. **末尾换行符 `\n`**：多数题目要求每行末尾输出 `\n`；
+1. **末尾换行符 `\n` 或行末空格**：默认是**严判模式**，如果你只差行末空格或文末 `\n`，终端会自动提示「宽判模式下已通过」；你可以按规范补上 `\n`，或用 `CLINGS_LENIENT=1 clings` 开启贴近 iCoding 机考的**宽判模式**；
 2. **中英文符号混用**：例如冒号 `:` 与 `：`、括号 `(` 与 `（`、逗号 `,` 与 `，`；
 3. **多余提示语**：仔细核对题目顶部注释与 `clings tests <题名>` 中的期望输出，没要求打印 `"Please input:"` 的题目不要额外打印提示语。
 

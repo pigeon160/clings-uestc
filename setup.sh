@@ -197,9 +197,10 @@ else
     ok "clings 安装完成: $(clings --version 2>/dev/null || echo 'ok')"
 fi
 
-# 4.5 clings 编辑器跳转与 WSL 终端超链接兼容修复
+# 4.5 clings 交互与评测体验优化补丁
 # 1) 在 WSL 中将 OSC 8 `file:///home/...` 改为纯相对路径，避免 Windows VS Code Ctrl+Click 报 0x2；
-# 2) 修复 watch 列表按 Enter 跳题时未自动调用 _open_in_editor 的体验缺口。
+# 2) 修复 watch 列表按 Enter 跳题时未自动调用 _open_in_editor 的体验缺口；
+# 3) 为 compiler.py 增加严判（默认）与宽判（CLINGS_LENIENT=1）双模式，严判不过但宽判能过时自动提示。
 patch_clings_ux() {
     local clings_bin clings_py patch_status
     clings_bin="$(command -v clings || true)"
@@ -217,6 +218,7 @@ import py_compile
 from pathlib import Path
 import clings.utils as u
 import clings.commands.watch as w
+import clings.compiler as comp
 
 results = []
 
@@ -295,6 +297,77 @@ else:
     else:
         results.append("JUMP_SKIPPED")
 
+# Patch 3: Strict (default) vs Lenient (CLINGS_LENIENT=1) stdout comparison + hint
+pc = Path(inspect.getfile(comp))
+ctext = pc.read_text(encoding="utf-8")
+cmarker = "# [clings-uestc] strict/lenient stdout grading"
+if cmarker in ctext:
+    results.append("LENIENT_OK")
+else:
+    cold = '''    # 2. Exact stdout match (only when the field is present).
+    if "stdout_b64" in case:
+        expected = base64.b64decode(case["stdout_b64"]).decode("utf-8", errors="replace")
+        if actual != normalize(expected, trim_ws):
+            raise ClingsError(
+                f"{label} output mismatch\\n"
+                f"stdin:\\n{stdin}"
+                f"expected:\\n{expected}"
+                f"actual:\\n{actual}"
+            )
+    elif "stdout" in case:
+        expected = case["stdout"]
+        if actual != normalize(expected, trim_ws):
+            raise ClingsError(
+                f"{label} output mismatch\\n"
+                f"stdin:\\n{stdin}"
+                f"expected:\\n{expected}"
+                f"actual:\\n{actual}"
+            )'''
+    cnew = '''    # 2. Exact stdout match (only when the field is present).
+    # [clings-uestc] strict/lenient stdout grading
+    def _lenient_norm(text: str) -> str:
+        t = text.replace("\\r\\n", "\\n")
+        return "\\n".join(line.rstrip() for line in t.split("\\n")).rstrip("\\n")
+
+    lenient_mode = os.environ.get("CLINGS_LENIENT", "").strip().lower() in ("1", "true", "yes", "on")
+
+    expected = None
+    if "stdout_b64" in case:
+        expected = base64.b64decode(case["stdout_b64"]).decode("utf-8", errors="replace")
+    elif "stdout" in case:
+        expected = case["stdout"]
+
+    if expected is not None:
+        if lenient_mode:
+            matched = _lenient_norm(stdout) == _lenient_norm(expected)
+        else:
+            matched = actual == normalize(expected, trim_ws)
+        if not matched:
+            msg = (
+                f"{label} output mismatch\\n"
+                f"stdin:\\n{stdin}"
+                f"expected:\\n{expected}"
+                f"actual:\\n{actual}"
+            )
+            if not lenient_mode and _lenient_norm(stdout) == _lenient_norm(expected):
+                msg += (
+                    "\\n💡 提示: 你的输出在【宽判模式（忽略行末空格与文末换行）】下已通过！\\n"
+                    "   - 严判模式下请检查行尾是否多/少空格或缺少末尾换行符 '\\\\n'；\\n"
+                    "   - 如需切换为贴近 iCoding 机考的宽判模式，请运行: CLINGS_LENIENT=1 clings\\n"
+                    "     (或永久开启: echo 'export CLINGS_LENIENT=1' >> ~/.bashrc && source ~/.bashrc)"
+                )
+            raise ClingsError(msg)'''
+    if cold in ctext:
+        try:
+            pc.write_text(ctext.replace(cold, cnew, 1), encoding="utf-8")
+            py_compile.compile(str(pc), doraise=True)
+            results.append("LENIENT_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("LENIENT_SKIPPED")
+
 print(",".join(results) if results else "SKIPPED")
 PY
 )"
@@ -306,10 +379,10 @@ PY
             warn "clings 交互体验补丁未能应用（不影响编译评测，可用 clings watch --edit-cmd code 启动）"
             ;;
         *PATCHED*)
-            ok "已应用 clings 交互体验优化（WSL 路径点击兼容 + 列表跳题自动打开编辑器）"
+            ok "已应用 clings 体验优化（WSL 路径点击兼容 + 列表跳题自动打开 + 严判/宽判双模式）"
             ;;
         *OK*)
-            ok "clings 交互体验优化已就绪"
+            ok "clings 体验优化补丁已就绪"
             ;;
         *)
             info "上游 clings 实现已更新，跳过交互补丁"
