@@ -219,6 +219,7 @@ from pathlib import Path
 import clings.utils as u
 import clings.commands.watch as w
 import clings.compiler as comp
+import clings.renderer as rend
 
 results = []
 
@@ -388,14 +389,97 @@ else:
     else:
         results.append("AUTO_EDIT_SKIPPED")
 
+# Patch 2.8: Hotkey `m` in watch mode to toggle strict/lenient grading without exiting clings
+mmarker = "# [clings-uestc] toggle strict/lenient mode hotkey"
+if mmarker in wtext:
+    results.append("MODE_KEY_OK")
+else:
+    mold = '''            elif key == "r":
+                last_mtime = 0.0
+                _do_run()
+                needs_render = True'''
+    mnew = '''            elif key == "r":
+                last_mtime = 0.0
+                _do_run()
+                needs_render = True
+            elif key == "m":  # [clings-uestc] toggle strict/lenient mode hotkey
+                _cur_lenient = os.environ.get("CLINGS_LENIENT", "").strip().lower() in ("1", "true", "yes", "on")
+                os.environ["CLINGS_LENIENT"] = "0" if _cur_lenient else "1"
+                last_mtime = 0.0
+                _do_run()
+                needs_render = True'''
+    if mold in wtext:
+        try:
+            wtext = wtext.replace(mold, mnew, 1)
+            pw.write_text(wtext, encoding="utf-8")
+            py_compile.compile(str(pw), doraise=True)
+            results.append("MODE_KEY_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("MODE_KEY_SKIPPED")
+
+# Patch 2.9: Show current strict/lenient mode and `m` hotkey in watch UI footer
+pr = Path(inspect.getfile(rend))
+rtext = pr.read_text(encoding="utf-8")
+rmarker = "# [clings-uestc] show strict/lenient mode"
+if rmarker in rtext:
+    results.append("UI_MODE_OK")
+else:
+    rold1 = '''            mode_tag = "  (auto-advance: on)" if self.auto_advance else ""
+            print(f"\\n  {ANSI_DIM}Commands: n:next  h:hint  t:tests  l:list  c:check  x:reset  q:quit{mode_tag}{ANSI_RESET}")'''
+    rnew1 = '''            _lenient = __import__("os").environ.get("CLINGS_LENIENT", "").strip().lower() in ("1", "true", "yes", "on")  # [clings-uestc] show strict/lenient mode
+            _gmode = "宽判" if _lenient else "严判"
+            _mhint = "m:切严判" if _lenient else "m:切宽判"
+            mode_tag = "  (auto-advance: on)" if self.auto_advance else ""
+            print(f"\\n  {ANSI_DIM}Commands: n:next  h:hint  t:tests  l:list  {_mhint}  c:check  x:reset  q:quit  [{_gmode}]{mode_tag}{ANSI_RESET}")'''
+    rold2 = '''        mode_tag = "  (auto-advance: on)" if self.auto_advance else ""
+        print(f"\\n  {ANSI_DIM}Commands: h:hint  t:tests  l:list  c:check  r:rerun  x:reset  q:quit{mode_tag}{ANSI_RESET}")'''
+    rnew2 = '''        _lenient = __import__("os").environ.get("CLINGS_LENIENT", "").strip().lower() in ("1", "true", "yes", "on")
+        _gmode = "宽判" if _lenient else "严判"
+        _mhint = "m:切严判" if _lenient else "m:切宽判"
+        mode_tag = "  (auto-advance: on)" if self.auto_advance else ""
+        print(f"\\n  {ANSI_DIM}Commands: h:hint  t:tests  l:list  {_mhint}  c:check  r:rerun  x:reset  q:quit  [{_gmode}]{mode_tag}{ANSI_RESET}")'''
+    if rold1 in rtext and rold2 in rtext:
+        try:
+            rtext = rtext.replace(rold1, rnew1, 1).replace(rold2, rnew2, 1)
+            pr.write_text(rtext, encoding="utf-8")
+            py_compile.compile(str(pr), doraise=True)
+            results.append("UI_MODE_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("UI_MODE_SKIPPED")
+
 # Patch 3: Strict (default) vs Lenient (CLINGS_LENIENT=1) stdout comparison + hint
 pc = Path(inspect.getfile(comp))
 ctext = pc.read_text(encoding="utf-8")
-cmarker = "# [clings-uestc] strict/lenient stdout grading"
-if cmarker in ctext:
+cmarker_v2 = "# [clings-uestc] strict/lenient stdout grading v2"
+if cmarker_v2 in ctext:
     results.append("LENIENT_OK")
 else:
-    cold = '''    # 2. Exact stdout match (only when the field is present).
+    old_hint_v1 = '''                    "\\n💡 提示: 你的输出在【宽判模式（忽略行末空格与文末换行）】下已通过！\\n"
+                    "   - 严判模式下请检查行尾是否多/少空格或缺少末尾换行符 '\\\\n'；\\n"
+                    "   - 如需切换为贴近 iCoding 机考的宽判模式，请运行: CLINGS_LENIENT=1 clings\\n"
+                    "     (或永久开启: echo 'export CLINGS_LENIENT=1' >> ~/.bashrc && source ~/.bashrc)"'''
+    new_hint_v2 = '''                    "\\n💡 提示: 你的输出在【宽判模式（忽略行末空格与文末换行）】下已通过！\\n"
+                    "   - 直接按 m 键即可切换为宽判模式并立即重测（再按 m 可切回严判）；\\n"
+                    "   - 严判模式下请检查行尾是否多/少空格或缺少末尾换行符 '\\\\n'；\\n"
+                    "   - 命令行开启宽判: CLINGS_LENIENT=1 clings"'''
+    if "# [clings-uestc] strict/lenient stdout grading" in ctext and old_hint_v1 in ctext:
+        try:
+            ctext = ctext.replace("# [clings-uestc] strict/lenient stdout grading", cmarker_v2, 1)
+            ctext = ctext.replace(old_hint_v1, new_hint_v2, 1)
+            pc.write_text(ctext, encoding="utf-8")
+            py_compile.compile(str(pc), doraise=True)
+            results.append("LENIENT_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        cold = '''    # 2. Exact stdout match (only when the field is present).
     if "stdout_b64" in case:
         expected = base64.b64decode(case["stdout_b64"]).decode("utf-8", errors="replace")
         if actual != normalize(expected, trim_ws):
@@ -414,8 +498,8 @@ else:
                 f"expected:\\n{expected}"
                 f"actual:\\n{actual}"
             )'''
-    cnew = '''    # 2. Exact stdout match (only when the field is present).
-    # [clings-uestc] strict/lenient stdout grading
+        cnew = '''    # 2. Exact stdout match (only when the field is present).
+    # [clings-uestc] strict/lenient stdout grading v2
     def _lenient_norm(text: str) -> str:
         t = text.replace("\\r\\n", "\\n")
         return "\\n".join(line.rstrip() for line in t.split("\\n")).rstrip("\\n")
@@ -443,21 +527,21 @@ else:
             if not lenient_mode and _lenient_norm(stdout) == _lenient_norm(expected):
                 msg += (
                     "\\n💡 提示: 你的输出在【宽判模式（忽略行末空格与文末换行）】下已通过！\\n"
+                    "   - 直接按 m 键即可切换为宽判模式并立即重测（再按 m 可切回严判）；\\n"
                     "   - 严判模式下请检查行尾是否多/少空格或缺少末尾换行符 '\\\\n'；\\n"
-                    "   - 如需切换为贴近 iCoding 机考的宽判模式，请运行: CLINGS_LENIENT=1 clings\\n"
-                    "     (或永久开启: echo 'export CLINGS_LENIENT=1' >> ~/.bashrc && source ~/.bashrc)"
+                    "   - 命令行开启宽判: CLINGS_LENIENT=1 clings"
                 )
             raise ClingsError(msg)'''
-    if cold in ctext:
-        try:
-            pc.write_text(ctext.replace(cold, cnew, 1), encoding="utf-8")
-            py_compile.compile(str(pc), doraise=True)
-            results.append("LENIENT_PATCHED")
-        except OSError:
-            if "READONLY" not in results:
-                results.append("READONLY")
-    else:
-        results.append("LENIENT_SKIPPED")
+        if cold in ctext:
+            try:
+                pc.write_text(ctext.replace(cold, cnew, 1), encoding="utf-8")
+                py_compile.compile(str(pc), doraise=True)
+                results.append("LENIENT_PATCHED")
+            except OSError:
+                if "READONLY" not in results:
+                    results.append("READONLY")
+        else:
+            results.append("LENIENT_SKIPPED")
 
 print(",".join(results) if results else "SKIPPED")
 PY
