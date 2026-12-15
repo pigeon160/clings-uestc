@@ -101,21 +101,22 @@ clings watch --edit-cmd code
 
 ### 2. 怎么让 `clings` 自动跳转到题目文件？（别只盯着终端看）
 
-直接运行裸命令 `clings` 时，它默认只在终端打印报错和文件路径，**不会自动弹出编辑器**。请任选以下方式：
+运行过 `bash setup.sh` 后，**如果你在 VS Code / Cursor 内置终端里直接运行 `clings`**，它会自动识别当前编辑器，**启动、按 `n` 切下一题、按 `l` 列表跳题时都会自动弹出对应的 `.c` 文件**（如需关闭可运行 `CLINGS_EDITOR=none clings`）。
 
-- **方法 A（最爽，自动打开并跳转，推荐）**：
+如果你在纯终端里刷题，或想手动指定编辑器 / 开启全自动连刷：
+
+- **方法 A（指定编辑器 / 全自动连刷）**：
   ```bash
-  # 启动时自动在 VS Code 打开当前题目；换题时也自动打开下一题
+  # 手动指定用 VS Code 打开当前题目（也可换成 vim / cursor / nvim）
   clings watch --edit-cmd code
 
   # 进阶连刷：当前题保存通过后，1.2 秒自动跳下一题并打开下一题文件
-  clings watch --edit-cmd code --auto-advance
+  clings watch --auto-advance
   ```
-  > 嫌每次敲 `--edit-cmd code` 太长？把环境变量写进 `~/.bashrc`（macOS 为 `~/.zshrc`）**一劳永逸**，以后直接敲 `clings` 就会自动在 VS Code 打开题目：
+  > 如需在纯终端也永久默认用 VS Code 打开，可写入 `~/.bashrc`（macOS 为 `~/.zshrc`）：
   > ```bash
   > echo 'export CLINGS_EDITOR=code' >> ~/.bashrc && source ~/.bashrc
   > ```
-  > （如果你习惯用 `vim` / `cursor` / `nvim`，把 `code` 替换成对应命令即可。）
 
 - **方法 B（终端点击直达）**：  
   在 VS Code 终端里按住 **`Ctrl + 单击`**（macOS 为 `Cmd + 单击`）点击 `File: exercises/...` 那一行路径，直接跳到对应 `.c` 文件。  

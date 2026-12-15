@@ -288,7 +288,8 @@ else:
                         _do_run()'''
     if wold in wtext:
         try:
-            pw.write_text(wtext.replace(wold, wnew, 1), encoding="utf-8")
+            wtext = wtext.replace(wold, wnew, 1)
+            pw.write_text(wtext, encoding="utf-8")
             py_compile.compile(str(pw), doraise=True)
             results.append("JUMP_PATCHED")
         except OSError:
@@ -296,6 +297,36 @@ else:
                 results.append("READONLY")
     else:
         results.append("JUMP_SKIPPED")
+
+# Patch 2.5: Auto-detect VS Code / Cursor integrated terminal so bare `clings` & `n` auto-open files
+amarker = "# [clings-uestc] auto-detect vscode editor"
+if amarker in wtext:
+    results.append("AUTO_EDIT_OK")
+else:
+    aold = '    edit_cmd = getattr(args, "edit_cmd", None) or os.environ.get("CLINGS_EDITOR")'
+    anew = '''    edit_cmd = getattr(args, "edit_cmd", None) or os.environ.get("CLINGS_EDITOR")
+    # [clings-uestc] auto-detect vscode editor
+    if edit_cmd and edit_cmd.strip().lower() in ("none", "off", "0", "false"):
+        edit_cmd = None
+    elif not edit_cmd and (
+        os.environ.get("TERM_PROGRAM") == "vscode" or os.environ.get("VSCODE_IPC_HOOK_CLI")
+    ):
+        import shutil as _shutil
+        for _cand in ("code", "cursor", "code-insiders"):
+            if _shutil.which(_cand):
+                edit_cmd = _cand
+                break'''
+    if aold in wtext:
+        try:
+            wtext = wtext.replace(aold, anew, 1)
+            pw.write_text(wtext, encoding="utf-8")
+            py_compile.compile(str(pw), doraise=True)
+            results.append("AUTO_EDIT_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("AUTO_EDIT_SKIPPED")
 
 # Patch 3: Strict (default) vs Lenient (CLINGS_LENIENT=1) stdout comparison + hint
 pc = Path(inspect.getfile(comp))
