@@ -453,6 +453,62 @@ else:
     else:
         results.append("UI_MODE_SKIPPED")
 
+# Patch 2.95: Viewport scrolling for `l` list view so 53+ exercises never scroll off-screen
+smarker = "# [clings-uestc] viewport scrolling for list view"
+if smarker in rtext:
+    results.append("LIST_SCROLL_OK")
+else:
+    sold = '''        for vi, (i, ex, done) in enumerate(visible):
+            marker = f"{ANSI_GREEN}\\u2714{ANSI_RESET}" if done else f"{ANSI_RED}\\u2022{ANSI_RESET}"
+            is_cursor = vi == cursor
+            prefix = f"{ANSI_BOLD_CYAN}\\u25b6{ANSI_RESET}" if is_cursor else " "
+            name = ex["name"]
+            title = ex["title"]
+            lesson = f"L{ex['lesson']:02d}"
+            if is_cursor:
+                print(f"  {prefix} {marker} {lesson} {ANSI_BOLD}{name:32s}{ANSI_RESET} {ANSI_DIM}{title}{ANSI_RESET}")
+            else:
+                print(f"  {prefix} {marker} {lesson} {name:32s} {ANSI_DIM}{title}{ANSI_RESET}")'''
+    snew = '''        # [clings-uestc] viewport scrolling for list view
+        try:
+            _rows = __import__("os").get_terminal_size().lines
+        except OSError:
+            _rows = 24
+        _page = max(5, _rows - (9 if search_active else 7))
+        _n_vis = len(visible)
+        if _n_vis <= _page:
+            _start, _end = 0, _n_vis
+        else:
+            _start = max(0, min(cursor - _page // 2, _n_vis - _page))
+            _end = _start + _page
+        if _start > 0:
+            print(f"  {ANSI_DIM}  \\u2191 ... \\u8fd8\\u6709 {_start} \\u9898 ...{ANSI_RESET}")
+        for vi in range(_start, _end):
+            i, ex, done = visible[vi]
+            marker = f"{ANSI_GREEN}\\u2714{ANSI_RESET}" if done else f"{ANSI_RED}\\u2022{ANSI_RESET}"
+            is_cursor = vi == cursor
+            prefix = f"{ANSI_BOLD_CYAN}\\u25b6{ANSI_RESET}" if is_cursor else " "
+            name = ex["name"]
+            title = ex["title"]
+            lesson = f"L{ex['lesson']:02d}"
+            if is_cursor:
+                print(f"  {prefix} {marker} {lesson} {ANSI_BOLD}{name:32s}{ANSI_RESET} {ANSI_DIM}{title}{ANSI_RESET}")
+            else:
+                print(f"  {prefix} {marker} {lesson} {name:32s} {ANSI_DIM}{title}{ANSI_RESET}")
+        if _end < _n_vis:
+            print(f"  {ANSI_DIM}  \\u2193 ... \\u8fd8\\u6709 {_n_vis - _end} \\u9898 ...{ANSI_RESET}")'''
+    if sold in rtext:
+        try:
+            rtext = rtext.replace(sold, snew, 1)
+            pr.write_text(rtext, encoding="utf-8")
+            py_compile.compile(str(pr), doraise=True)
+            results.append("LIST_SCROLL_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("LIST_SCROLL_SKIPPED")
+
 # Patch 3: Strict (default) vs Lenient (CLINGS_LENIENT=1) stdout comparison + hint
 pc = Path(inspect.getfile(comp))
 ctext = pc.read_text(encoding="utf-8")
