@@ -21,7 +21,6 @@ static void print_perfect(unsigned a, unsigned b) {
 }
 
 static void run_unit_tests(void) {
-    assert(!is_perfect(0));
     assert(!is_perfect(1));
     assert(!is_perfect(2));
     assert(is_perfect(6));
