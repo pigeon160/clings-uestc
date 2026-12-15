@@ -266,6 +266,66 @@ def terminal_hyperlink(path: Path, display: str | None = None) -> str:
         else:
             results.append("WSL_SKIPPED")
 
+# Patch 1.5: Fix nonblocking arrow key reading (`\x1b[A` / `\x1b[B` / `\x1bOA` / `\x1bOB`)
+pu = Path(inspect.getfile(u))
+utext = pu.read_text(encoding="utf-8")
+amarker_u = "# [clings-uestc] arrow keys support in nonblocking read"
+if amarker_u in utext:
+    results.append("ARROW_OK")
+else:
+    uold = '''def read_key_nonblocking() -> str | None:
+    """Read a single keypress without blocking. Returns None if no key pressed."""
+    if os.name == "nt":
+        import msvcrt
+        if msvcrt.kbhit():
+            return msvcrt.getwch()
+        return None
+    else:
+        import select as _select
+        rlist, _, _ = _select.select([sys.stdin], [], [], 0)
+        if rlist:
+            return sys.stdin.read(1)
+        return None'''
+    unew = '''def read_key_nonblocking() -> str | None:
+    """Read a single keypress (including arrow-key escape sequences) without blocking."""
+    # [clings-uestc] arrow keys support in nonblocking read
+    if os.name == "nt":
+        import msvcrt
+        if msvcrt.kbhit():
+            ch = msvcrt.getwch()
+            if ch in ("\\x00", "\\xe0") and msvcrt.kbhit():
+                ch2 = msvcrt.getwch()
+                return {"H": "\\x1b[A", "P": "\\x1b[B", "M": "\\x1b[C", "K": "\\x1b[D"}.get(ch2, ch + ch2)
+            return ch
+        return None
+    else:
+        import select as _select
+        fd = sys.stdin.fileno()
+        rlist, _, _ = _select.select([fd], [], [], 0)
+        if not rlist:
+            return None
+        ch = os.read(fd, 1).decode("utf-8", errors="ignore")
+        if ch == "\\x1b":
+            if _select.select([fd], [], [], 0.02)[0]:
+                ch2 = os.read(fd, 1).decode("utf-8", errors="ignore")
+                if ch2 in ("[", "O") and _select.select([fd], [], [], 0.02)[0]:
+                    ch3 = os.read(fd, 1).decode("utf-8", errors="ignore")
+                    if ch2 == "O" and ch3 in ("A", "B", "C", "D"):
+                        return "\\x1b[" + ch3
+                    return "\\x1b" + ch2 + ch3
+                return "\\x1b" + ch2
+        return ch'''
+    if uold in utext:
+        try:
+            pu.write_text(utext.replace(uold, unew, 1), encoding="utf-8")
+            py_compile.compile(str(pu), doraise=True)
+            results.append("ARROW_PATCHED")
+        except OSError:
+            if "READONLY" not in results:
+                results.append("READONLY")
+    else:
+        results.append("ARROW_SKIPPED")
+
 # Patch 2: Open editor when jumping to an exercise from `l` list view
 pw = Path(inspect.getfile(w))
 wtext = pw.read_text(encoding="utf-8")
