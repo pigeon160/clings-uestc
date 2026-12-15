@@ -8,6 +8,11 @@
  *
  * 函数原型:
  *   void remove_elem(list *L, unsigned f);
+ 
+ * 边界提示:
+ *   **C 语言类型陷阱**：`L->elem[i]` 为有符号 `int` 而 `f` 为 `unsigned`，直接写 `L->elem[i] % f` 会导致负数隐式转为巨大无符号数从而算错！务必强转 `(int)f` 后取模；
+ *   `L->len == 0`（空表）或全部元素被删空时需正常工作。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include "common.h"

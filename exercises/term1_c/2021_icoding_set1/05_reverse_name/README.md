@@ -1,7 +1,8 @@
-# [137] 交换姓和名（一：`reverse_name`）
+# [大一上 #137] 交换姓和名 reverse_name (B类)
 
-- **套卷**：2021 iCoding 套卷一（原题 #137）
-- **题型**：B 类（iCoding 函数题）
+- **所属课程**：大一上 · C 语言（程算 I）
+- **题目 ID**：`s1_05_reverse_name`
+- **作答方式**：B 类（函数题：仅编辑 `reverse_name.c`，测试驱动见只读 `harness.c`）
 
 ## 题目描述
 
@@ -15,7 +16,43 @@
 void reverse_name(char *name);
 ```
 
-## 样例
+## 输入输出与实现要求
 
-- 输入 `"William Clinton"` → 修改后为 `"Clinton, W."`
-- 输入 `"   Lloyd    Fosdick   "` → 修改后为 `"Fosdick, L."`
+原地修改 `name` 字符串，转换为 `"Last, F."`（逗号后有 1 个空格，名只取首字母并加英文句点 `.`）。调用方保证 `name` 缓冲区足够大。
+
+## 边界与常见坑点
+
+- 原字符串首尾和两个单词之间可能存在多个连续空格（如 `"   Lloyd    Fosdick   "` -> `"Fosdick, L."`）；
+- 单个字母的名与姓（如 `"A B"` -> `"B, A."`）。
+
+## 测试样例
+
+**样例 1**
+- 输入：
+```text
+William Clinton
+```
+- 输出：
+```text
+Clinton, W.
+```
+
+**样例 2**
+- 输入：
+```text
+   Lloyd    Fosdick   
+```
+- 输出：
+```text
+Fosdick, L.
+```
+
+**样例 3**
+- 输入：
+```text
+Alan Turing
+```
+- 输出：
+```text
+Turing, A.
+```

@@ -13,6 +13,11 @@
  *
  * 函数原型:
  *   void sort_kv(pair kv[], int n);
+ 
+ * 边界提示:
+ *   `n = 0` 或 `n = 1` 时直接保持原样；
+ *   区分大小写 ASCII 字典序（如 `'A' < 'a'`）。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <string.h>

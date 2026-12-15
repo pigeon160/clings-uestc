@@ -7,6 +7,11 @@
  *
  * 函数原型:
  *   void keep_even(list *L);
+ 
+ * 边界提示:
+ *   `0` 和负偶数（如 `-4`, `-2`）均属于偶数（`elem[i] % 2 == 0`），必须保留；
+ *   全奇数或空表处理后 `L->len == 0`。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include "common.h"

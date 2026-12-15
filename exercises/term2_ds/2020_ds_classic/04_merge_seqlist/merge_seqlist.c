@@ -11,6 +11,11 @@
  *   void printList(SeqList *L);
  *   void inputData(SeqList *L);
  *   void merge(SeqList *LA, SeqList *LB, SeqList *LC);
+ 
+ * 边界提示:
+ *   `LA`、`LB` 任一为空表（`last == -1`）或两者均为空表时，`LC->last` 应正确等于总元素数减 `1`；
+ *   不可越过 `MAXSIZE (100)` 边界。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include "common.h"

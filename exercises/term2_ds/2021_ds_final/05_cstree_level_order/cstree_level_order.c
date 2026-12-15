@@ -8,6 +8,11 @@
  *
  * 函数原型:
  *   void layer(cstree root, queue *Q);
+ 
+ * 边界提示:
+ *   空树 `root == NULL` 直接返回，不做任何输出；
+ *   单个根结点、单链树、以及根有多个兄弟孩子（星形树）均需正确遍历。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stddef.h>

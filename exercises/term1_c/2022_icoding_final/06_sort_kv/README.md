@@ -1,7 +1,8 @@
-# [193] 键值对数组排序（`sort_kv`）
+# [大一上 #193] 键值对数组排序 sort_kv (B类)
 
-- **套卷**：2022 iCoding 期末套卷（原题 #193）
-- **题型**：B 类（iCoding 函数题）
+- **所属课程**：大一上 · C 语言（程算 I）
+- **题目 ID**：`s3_06_sort_kv`
+- **作答方式**：B 类（函数题：仅编辑 `sort_kv.c`，测试驱动见只读 `harness.c`）
 
 ## 题目描述
 
@@ -20,9 +21,32 @@ typedef struct {
 void sort_kv(pair kv[], int n);
 ```
 
-## 样例（由 `harness.c` 驱动）
+## 数据结构与可用接口
 
-输入：
+公共头文件 `common.h` 已定义如下结构与接口（请勿修改该文件）：
+
+```c
+typedef struct {
+    char key[30];
+    int value;
+} pair;
+
+void sort_kv(pair kv[], int n);
+```
+
+## 输入输出与实现要求
+
+利用冒泡排序，按照结构体成员 `key` 的字典序（`strcmp`）对长度为 `n` 的 `kv` 数组升序排序（`value` 随结构体一起交换）。
+
+## 边界与常见坑点
+
+- `n = 0` 或 `n = 1` 时直接保持原样；
+- 区分大小写 ASCII 字典序（如 `'A' < 'a'`）。
+
+## 测试样例
+
+**样例 1**
+- 输入：
 ```text
 5
 pear 30
@@ -31,8 +55,31 @@ pineapple 20
 orange 80
 durian 10
 ```
-
-输出：
+- 输出：
 ```text
 (apple=>100)(durian=>10)(orange=>80)(pear=>30)(pineapple=>20)
+```
+
+**样例 2**
+- 输入：
+```text
+1
+solo 0
+```
+- 输出：
+```text
+(solo=>0)
+```
+
+**样例 3**
+- 输入：
+```text
+3
+c 3
+b 2
+a 1
+```
+- 输出：
+```text
+(a=>1)(b=>2)(c=>3)
 ```

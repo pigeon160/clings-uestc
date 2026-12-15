@@ -1,35 +1,70 @@
-# [141] 链表-添加数据（`main` 函数）
+# [大一上 #141] 链表-添加数据 main (A类)
 
-- **套卷**：2021 iCoding 套卷一（原题 #141）
-- **题型**：A 类（标准 I/O 编程题，已通过 `common.h` + `provided.c` 预提供 `struct node` 与 `add_list`）
+- **所属课程**：大一上 · C 语言（程算 I）
+- **题目 ID**：`s1_09_list_add_main`
+- **作答方式**：A 类（标准 I/O 编程题：编辑 `list_add_main.c`）
 
 ## 题目描述
 
 编写 `main` 函数，输入 3 个整数，调用 `add_list` 函数将这 3 个整数按顺序头插添加到链表中，每次添加后在屏幕上显示新添加结点的值。
 
-## 输入格式
+## 数据结构与可用接口
 
-打印提示语 `Enter 3 integers: `，随后从标准输入读入 3 个整数。
+公共头文件 `common.h` 已定义如下结构与接口（请勿修改该文件）：
 
-## 输出格式
+```c
+struct node {
+    int value;
+    struct node *next;
+};
 
-在提示语后分 3 行输出：
-```text
-(*first).value = <第1个数>
-(*first).value = <第2个数>
-(*first).value = <第3个数>
+struct node *add_list(struct node *list, int n);
 ```
 
-## 样例
+前置函数已由同目录只读文件 `provided.c` 提供，你在学生文件中声明原型后直接调用即可，无需自行实现。
 
-输入：
+## 输入输出与实现要求
+
+先输出提示语 `Enter 3 integers: `（冒号后 1 个空格，不换行），再依次读入 3 个整数调用 `add_list` 头插，每次插入后输出一行 `(*first).value = %d\n`，最后释放链表内存。
+
+## 边界与常见坑点
+
+- 输入可能包含负数、`0`、跨行分隔输入及 `int` 极值。
+
+## 测试样例
+
+**样例 1**
+- 输入：
 ```text
 10 20 30
 ```
-
-输出：
+- 输出：
 ```text
 Enter 3 integers: (*first).value = 10
 (*first).value = 20
 (*first).value = 30
+```
+
+**样例 2**
+- 输入：
+```text
+0 0 0
+```
+- 输出：
+```text
+Enter 3 integers: (*first).value = 0
+(*first).value = 0
+(*first).value = 0
+```
+
+**样例 3**
+- 输入：
+```text
+-5 -10 -15
+```
+- 输出：
+```text
+Enter 3 integers: (*first).value = -5
+(*first).value = -10
+(*first).value = -15
 ```

@@ -8,6 +8,12 @@
  *
  * 函数原型:
  *   int list_shared(list *La, list *Lb);
+ 
+ * 边界提示:
+ *   任一链表为空（`head == NULL`）或两链表尾结点地址不同（不相交）时，返回 `0`；
+ *   两个节点 `data` 完全相同但内存地址独立的链表，共享结点数应为 `0`；
+ *   `La` 不一定比 `Lb` 长。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stddef.h>

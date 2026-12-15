@@ -10,6 +10,11 @@
  *   bool init_queue(LinkQueue *LQ);
  *   bool enter_queue(LinkQueue *LQ, ElemType x);
  *   bool leave_queue(LinkQueue *LQ, ElemType *x);
+ 
+ * 边界提示:
+ *   当队列中**最后一个元素出队**（即出队结点 `front == *LQ`）时，必须将 `*LQ` 复位指向头结点 `head`，否则下次入队/判空将访问悬空指针崩溃！
+ *   支持连续出空后再重新入队复用；队空时 `leave_queue` 返回 `false`。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stdbool.h>

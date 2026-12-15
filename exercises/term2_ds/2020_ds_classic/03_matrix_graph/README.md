@@ -1,7 +1,8 @@
-# [大一下 #127] 邻接矩阵基本操作
+# [大一下 #127] 邻接矩阵插入顶点与边 (B类)
 
-- **学期/课程**：大一下 · 数据结构（程算 II）经典真题 #127
-- **题型**：B 类（iCoding 数据结构函数题）
+- **所属课程**：大一下 · 数据结构（程算 II）
+- **题目 ID**：`ds1_03_matrix_graph`
+- **作答方式**：B 类（函数题：仅编辑 `matrix_graph.c`，测试驱动见只读 `harness.c`）
 
 ## 题目描述
 
@@ -15,3 +16,118 @@ bool matrix_insert_arc(MatrixGraph *G, VertexType v, VertexType w);
 - 插入成功返回 `true`；
 - 若顶点数组已满、顶点已存在、插入边时顶点不存在或边已存在，返回 `false`；
 - 无向图 `UDG` 需对称设置 `arcs[vi][wi] = arcs[wi][vi] = 1`，`arcnum` 仅加 1。
+
+## 数据结构与可用接口
+
+公共头文件 `common.h` 已定义如下结构与接口（请勿修改该文件）：
+
+```c
+#include <stdbool.h>
+
+#define MAX_VERTEX_NUM 20
+
+typedef int VertexType;
+
+typedef enum {
+    DG,
+    UDG
+} GraphType;
+
+typedef struct {
+    VertexType vertex[MAX_VERTEX_NUM];
+    int arcs[MAX_VERTEX_NUM][MAX_VERTEX_NUM];
+    int vexnum, arcnum;
+    GraphType type;
+} MatrixGraph;
+
+int matrix_locate_vertex(MatrixGraph *MG, VertexType vex);
+bool matrix_insert_vertex(MatrixGraph *G, VertexType v);
+bool matrix_insert_arc(MatrixGraph *G, VertexType v, VertexType w);
+```
+
+## 输入输出与实现要求
+
+在邻接矩阵图 `MatrixGraph` 上实现插入顶点 `matrix_insert_vertex(G, v)` 和插入边 `matrix_insert_arc(G, v, w)`（驱动已提供 `matrix_locate_vertex`）。
+- 驱动测试输入格式：首行 `<type(0=DG,1=UDG)> <操作数>`，随后每行 `V <顶点>` 或 `A <v> <w>`，输出每次操作返回值（`1`/`0`）及最终顶点数、弧数与邻接矩阵。
+
+## 边界与常见坑点
+
+- 插入顶点失败条件：`G->vexnum >= MAX_VERTEX_NUM`（图满）或顶点 `v` 已存在；新顶点对应矩阵行与列需保持为 `0`；
+- 插入边失败条件：`v` 或 `w` 不存在，或边 `(v, w)` 已存在（`G->arcs[vi][wi] != 0`）；
+- **无向图 (`UDG`)** 需同时设置 `arcs[vi][wi] = arcs[wi][vi] = 1`，但 `G->arcnum` 只加 `1`。
+
+## 测试样例
+
+**样例 1**
+- 输入：
+```text
+0 7
+V 1
+V 2
+V 3
+A 1 2
+A 2 3
+A 2 1
+A 1 2
+```
+- 输出：
+```text
+1
+1
+1
+1
+1
+1
+0
+V=3 A=3
+0 1 0
+1 0 1
+0 0 0
+```
+
+**样例 2**
+- 输入：
+```text
+1 6
+V 10
+V 20
+V 30
+A 10 20
+A 20 10
+A 20 30
+```
+- 输出：
+```text
+1
+1
+1
+1
+0
+1
+V=3 A=2
+0 1 0
+1 0 1
+0 1 0
+```
+
+**样例 3**
+- 输入：
+```text
+0 5
+V 1
+V 1
+A 1 99
+A 99 1
+V 2
+```
+- 输出：
+```text
+1
+0
+0
+0
+1
+V=2 A=0
+0 0
+0 0
+```

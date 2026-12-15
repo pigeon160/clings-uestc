@@ -8,6 +8,10 @@
  *
  * 函数原型:
  *   void merge_2in1(const int *a, int lena, const int *b, int lenb, int *c);
+ 
+ * 边界提示:
+ *   `lena == 0` 或 `lenb == 0`（或两者均为空）时正确处理；
+ *   含负数及重复元素时保持所有重复元素不丢失。
  */
 
 void merge_2in1(const int *a, int lena, const int *b, int lenb, int *c) {

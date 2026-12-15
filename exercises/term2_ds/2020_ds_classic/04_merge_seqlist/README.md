@@ -1,7 +1,8 @@
-# [大一下 #160] 合并顺序表
+# [大一下 #160] 合并非递减顺序表 (B类)
 
-- **学期/课程**：大一下 · 数据结构（程算 II）经典真题 #160
-- **题型**：B 类（iCoding 数据结构多函数题）
+- **所属课程**：大一下 · 数据结构（程算 II）
+- **题目 ID**：`ds1_04_merge_seqlist`
+- **作答方式**：B 类（函数题：仅编辑 `merge_seqlist.c`，测试驱动见只读 `harness.c`）
 
 ## 题目描述
 
@@ -13,15 +14,72 @@
 - `void printList(SeqList *L);` — **必须调用 `print_num`** 输出顺序表所有元素（每个元素后带空格，如 `"%d "`）；
 - `void merge(SeqList *LA, SeqList *LB, SeqList *LC);` — 合并两个非递减顺序表 `LA`、`LB` 至 `LC`（别忘设置 `LC->last`！）。
 
-## 样例（由 `harness.c` 驱动）
+## 数据结构与可用接口
 
-输入：
+公共头文件 `common.h` 已定义如下结构与接口（请勿修改该文件）：
+
+```c
+#define MAXSIZE 100
+#define OK 1
+#define ERROR 0
+
+typedef struct {
+    int elem[MAXSIZE];
+    int last;
+} SeqList;
+
+void print_num(char *format, int num);
+void read_num(char *format, int *pnum);
+
+void initList(SeqList *L);
+void printList(SeqList *L);
+void inputData(SeqList *L);
+void merge(SeqList *LA, SeqList *LB, SeqList *LC);
+```
+
+## 输入输出与实现要求
+
+实现顺序表 4 个基本操作。**硬性约束**：
+- `inputData` 必须调用 `read_num("%d", &x)` 逐个读入非负整数，遇到负数时停止读取；
+- `printList` 必须调用 `print_num("%d ", L->elem[i])` 输出元素；
+- `merge` 将非递减表 `LA`、`LB` 归并到 `LC`，**务必正确更新 `LC->last`**。
+
+## 边界与常见坑点
+
+- `LA`、`LB` 任一为空表（`last == -1`）或两者均为空表时，`LC->last` 应正确等于总元素数减 `1`；
+- 不可越过 `MAXSIZE (100)` 边界。
+
+## 测试样例
+
+**样例 1**
+- 输入：
 ```text
 1 3 5 7 9 11 -1
 2 4 6 8 10 -1
 ```
-
-输出：
+- 输出：
 ```text
 1 2 3 4 5 6 7 8 9 10 11
+```
+
+**样例 2**
+- 输入：
+```text
+-1
+1 2 3 -1
+```
+- 输出：
+```text
+1 2 3
+```
+
+**样例 3**
+- 输入：
+```text
+4 5 6 -1
+-1
+```
+- 输出：
+```text
+4 5 6
 ```

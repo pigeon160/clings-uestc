@@ -9,6 +9,9 @@
  * 样例:
  *   输入: s / uesutcsise -> 输出: 3
  *   输入: a / uestcop -> 输出: 0
+ 
+ * 边界提示:
+ *   读取第一行字符 `c` 后注意换行符残留，建议用 `scanf(" %c %1000s", &c, S)`。
  */
 
 #include <stdio.h>

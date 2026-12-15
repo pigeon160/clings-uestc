@@ -13,6 +13,10 @@
  * 样例:
  *   "OOOoooPPP" -> 输出 "PPPoooPPP\n"
  *   "OoO" -> 输出 "PoP\n"
+ 
+ * 边界提示:
+ *   区分大小写：`'o'` 和数字 `'0'` 都不能被替换；
+ *   函数结束前别忘 `putchar('\n')`。
  */
 
 #include <stdio.h>

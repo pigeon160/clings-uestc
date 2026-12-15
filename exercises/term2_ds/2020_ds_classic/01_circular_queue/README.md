@@ -1,7 +1,8 @@
-# [大一下 #113] 循环链表表示队列
+# [大一下 #113] 循环链表表示队列 (B类)
 
-- **学期/课程**：大一下 · 数据结构（程算 II）经典真题 #113
-- **题型**：B 类（iCoding 数据结构函数题）
+- **所属课程**：大一下 · 数据结构（程算 II）
+- **题目 ID**：`ds1_01_circular_queue`
+- **作答方式**：B 类（函数题：仅编辑 `circular_queue.c`，测试驱动见只读 `harness.c`）
 
 ## 题目描述
 
@@ -21,10 +22,40 @@ typedef struct _QueueNode {
 2. `bool enter_queue(LinkQueue *LQ, ElemType x);` — 元素 `x` 入队，成功返回 `true`；
 3. `bool leave_queue(LinkQueue *LQ, ElemType *x);` — 队头元素出队并写入 `*x`，队空返回 `false`。
 
-## 样例（由 `harness.c` 驱动）
+## 数据结构与可用接口
 
-支持操作序列 `E <val>`（入队）与 `L`（出队）：
-输入：
+公共头文件 `common.h` 已定义如下结构与接口（请勿修改该文件）：
+
+```c
+#include <stdbool.h>
+
+typedef int ElemType;
+
+typedef struct _QueueNode {
+    ElemType data;
+    struct _QueueNode *next;
+} LinkQueueNode, *LinkQueue;
+
+bool init_queue(LinkQueue *LQ);
+bool enter_queue(LinkQueue *LQ, ElemType x);
+bool leave_queue(LinkQueue *LQ, ElemType *x);
+```
+
+## 输入输出与实现要求
+
+采用**带头结点的单向循环链表**表示队列，且**只设尾指针 `*LQ`**（不设头指针）：
+- 空队状态：`(*LQ)->next == *LQ`（`*LQ` 指向头结点本身）；
+- 非空状态：`*LQ` 指向队尾元素结点，`(*LQ)->next` 为头结点，`(*LQ)->next->next` 为队头元素结点。
+
+## 边界与常见坑点
+
+- 当队列中**最后一个元素出队**（即出队结点 `front == *LQ`）时，必须将 `*LQ` 复位指向头结点 `head`，否则下次入队/判空将访问悬空指针崩溃！
+- 支持连续出空后再重新入队复用；队空时 `leave_queue` 返回 `false`。
+
+## 测试样例
+
+**样例 1**
+- 输入：
 ```text
 5
 E 10
@@ -33,9 +64,45 @@ L
 L
 L
 ```
-输出：
+- 输出：
 ```text
 10
 20
 EMPTY
+```
+
+**样例 2**
+- 输入：
+```text
+3
+L
+L
+L
+```
+- 输出：
+```text
+EMPTY
+EMPTY
+EMPTY
+```
+
+**样例 3**
+- 输入：
+```text
+8
+E 1
+L
+E 2
+E 3
+L
+E 4
+L
+L
+```
+- 输出：
+```text
+1
+2
+3
+4
 ```

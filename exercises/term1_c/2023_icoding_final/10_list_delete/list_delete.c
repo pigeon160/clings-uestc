@@ -15,6 +15,11 @@
  *
  * 函数原型:
  *   void del(list *L, int value);
+ 
+ * 边界提示:
+ *   若 `value` 不存在于 `L` 中（或 `L` 为空），保持原表不变直接返回；
+ *   删除第一个元素、最后一个元素、唯一元素（删完 `L->len == 0`）均需正常。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stddef.h>

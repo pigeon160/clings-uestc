@@ -7,6 +7,11 @@
  *
  * 函数原型:
  *   btree mirror(btree tree);
+ 
+ * 边界提示:
+ *   空树 `NULL` 返回 `NULL`；
+ *   驱动会校验新旧两棵树的所有结点地址完全独立（不共享指针）。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stdlib.h>

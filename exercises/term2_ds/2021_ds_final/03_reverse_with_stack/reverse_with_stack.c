@@ -8,6 +8,11 @@
  *
  * 函数原型:
  *   void reverse(stack *S);
+ 
+ * 边界提示:
+ *   仅输入 `'.'` 时不输出任何字符（驱动会补换行）；
+ *   必须用 `int c = getchar();` 并同时判断 `c != '.' && c != EOF`，防止无点号输入死循环。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stdio.h>

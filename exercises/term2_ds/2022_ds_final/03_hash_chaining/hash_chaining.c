@@ -7,6 +7,12 @@
  *
  * 函数原型:
  *   void hashing(hashnode *ht[], int *keys, int n);
+ 
+ * 边界提示:
+ *   注意参数 `n` 是 `keys` 的长度而非 `ht` 的长度；
+ *   若包含负数键值，散列下标应写成 `((keys[i] % P) + P) % P` 防止负下标越界；
+ *   同槽位冲突时新结点必须**头插**到 `ht[hashval]` 链表表头。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stdlib.h>

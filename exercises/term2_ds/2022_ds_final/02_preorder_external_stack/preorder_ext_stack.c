@@ -8,6 +8,11 @@
  *
  * 函数原型:
  *   void preorder(bitree tree);
+ 
+ * 边界提示:
+ *   必须特判 `tree == NULL`（空树直接返回）；
+ *   单结点、纯左斜树、纯右斜树均需正确输出先序字符序列。
+ *   完整结构体与可用接口详见同目录 README.md 与 common.h。
  */
 
 #include <stddef.h>
