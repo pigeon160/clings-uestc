@@ -1,21 +1,49 @@
 /*
- * 真题来源: 电子科大 大一下《数据结构》iCoding 真题 #160 — 合并顺序表
- * 题型: B 类（数据结构函数题 — 结构与辅助函数见 common.h / harness.c）
+ * [大一下 #160] 合并非递减顺序表 (B类)  [ds1_04_merge_seqlist]
  *
- * 任务:
- *   实现 initList, printList, inputData, merge 四个函数。
- *   约束: inputData 必须调用 read_num，printList 必须调用 print_num（驱动会校验调用次数）。
+ * [题目描述]
+ *   顺序表结构 SeqList（MAXSIZE = 100，last 为最后一个元素下标，空表为 -1）及辅助 I/O 函数
+ *     print_num、read_num 定义见 common.h。
  *
- * 函数原型:
+ *   请实现以下四个函数：
+ *   - void initList(SeqList *L); — 将 L->last 置为 -1；
+ *   - void inputData(SeqList *L); — 必须调用 read_num 读入非负整数存入 L，遇负数停止；
+ *   - void printList(SeqList *L); — 必须调用 print_num 输出顺序表所有元素（每个元素后带空格，如 "%d
+ *     "）；
+ *   - void merge(SeqList *LA, SeqList *LB, SeqList *LC); — 合并两个非递减顺序表 LA、LB
+ *     至 LC（别忘设置 LC->last！）。
+ *
+ * [已提供的结构体与接口 (common.h，请勿修改)]
+ *   #define MAXSIZE 100
+ *   #define OK 1
+ *   #define ERROR 0
+ *
+ *   typedef struct {
+ *       int elem[MAXSIZE];
+ *       int last;
+ *   } SeqList;
+ *
+ *   void print_num(char *format, int num);
+ *   void read_num(char *format, int *pnum);
+ *
  *   void initList(SeqList *L);
  *   void printList(SeqList *L);
  *   void inputData(SeqList *L);
  *   void merge(SeqList *LA, SeqList *LB, SeqList *LC);
- 
- * 边界提示:
- *   `LA`、`LB` 任一为空表（`last == -1`）或两者均为空表时，`LC->last` 应正确等于总元素数减 `1`；
- *   不可越过 `MAXSIZE (100)` 边界。
- *   完整结构体与可用接口详见同目录 README.md 与 common.h。
+ *
+ * [实现要求]
+ *   实现顺序表 4 个基本操作。硬性约束：
+ *   - inputData 必须调用 read_num("%d", &x) 逐个读入非负整数，遇到负数时停止读取；
+ *   - printList 必须调用 print_num("%d ", L->elem[i]) 输出元素；
+ *   - merge 将非递减表 LA、LB 归并到 LC，务必正确更新 LC->last。
+ *
+ * [边界与坑点]
+ *   - LA、LB 任一为空表（last == -1）或两者均为空表时，LC->last 应正确等于总元素数减 1；
+ *   - 不可越过 MAXSIZE (100) 边界。
+ *
+ * [测试样例]
+ *   输入: 1 3 5 7 9 11 -1 | 2 4 6 8 10 -1
+ *   输出: 1 2 3 4 5 6 7 8 9 10 11
  */
 
 #include "common.h"

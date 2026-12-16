@@ -1,18 +1,55 @@
 /*
- * 真题来源: 电子科大 大一下《数据结构》2021 级期末真题 #180 — 树的层序遍历 (孩子-兄弟)
- * 题型: B 类（数据结构函数题 — 结构与队列接口见 common.h，驱动见 harness.c）
+ * [大一下 #180] 孩子兄弟树层序遍历 layer (B类)  [ds2_05_cstree_level_order]
  *
- * 任务:
- *   对孩子-兄弟表示法存储的树 root 进行层次遍历，调用 visit(node) 访问每个结点。
- *   提示: 对每个出队结点，应将其 first 及该层所有 sibling 孩子依次入队！
+ * [题目描述]
+ *   普通树采用孩子-兄弟表示法存储（见 common.h）：
  *
- * 函数原型:
+ *   ![树结构示意](./img/180-1.png)
+ *   ![孩子兄弟表示示意](./img/180-2.png)
+ *
+ *   利用已初始化的队列 Q 及接口 queue_enter、queue_leave、queue_empty 和 visit(cstree
+ *     node)，实现普通树的层序遍历：
+ *
  *   void layer(cstree root, queue *Q);
- 
- * 边界提示:
- *   空树 `root == NULL` 直接返回，不做任何输出；
- *   单个根结点、单链树、以及根有多个兄弟孩子（星形树）均需正确遍历。
- *   完整结构体与可用接口详见同目录 README.md 与 common.h。
+ *
+ *   - 空树则无任何输出；
+ *   - 上图示例树层序遍历输出为 ABFGCDHE。
+ *
+ * [已提供的结构体与接口 (common.h，请勿修改)]
+ *   #include <stdbool.h>
+ *
+ *   typedef struct csnode {
+ *       char data;
+ *       struct csnode *first;
+ *       struct csnode *sibling;
+ *   } csnode, *cstree;
+ *
+ *   typedef struct {
+ *       void *items[256];
+ *       int front;
+ *       int rear;
+ *   } queue;
+ *
+ *   bool queue_enter(queue *Q, void *v);
+ *   void *queue_leave(queue *Q);
+ *   bool queue_empty(queue *Q);
+ *   void visit(cstree node);
+ *
+ *   void layer(cstree root, queue *Q);
+ *
+ * [实现要求]
+ *   在孩子-兄弟表示法（first 指向第一个孩子，sibling 指向下一个兄弟）存储的普通树上，利用已初始化队列 Q 实现层次遍历，访问结点调用
+ *     visit(node)。
+ *   - 关键思路：每当结点 node 出队访问后，沿着 child = node->first; child = child->sibling
+ *     将它的所有直接孩子依次入队。
+ *
+ * [边界与坑点]
+ *   - 空树 root == NULL 直接返回，不做任何输出；
+ *   - 单个根结点、单链树、以及根有多个兄弟孩子（星形树）均需正确遍历。
+ *
+ * [测试样例]
+ *   输入: ABC#DE###F#GH###
+ *   输出: ABFGCDHE
  */
 
 #include <stddef.h>
