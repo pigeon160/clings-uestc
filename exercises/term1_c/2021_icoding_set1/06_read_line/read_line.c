@@ -20,7 +20,9 @@
  *   - 不得向 str[n + 1] 及以后越界写入。
  *
  * [测试样例]
- *   输入: 5 | HelloWorld
+ *   输入:
+ *     5
+ *     HelloWorld
  *   输出: len=5 str=[Hello]
  */
 

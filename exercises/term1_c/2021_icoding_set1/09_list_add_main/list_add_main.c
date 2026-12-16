@@ -22,7 +22,10 @@
  *
  * [测试样例]
  *   输入: 10 20 30
- *   输出: Enter 3 integers: (*first).value = 10 | (*first).value = 20 | (*first).value = 30
+ *   输出:
+ *     Enter 3 integers: (*first).value = 10
+ *     (*first).value = 20
+ *     (*first).value = 30
  */
 
 #include <stdio.h>

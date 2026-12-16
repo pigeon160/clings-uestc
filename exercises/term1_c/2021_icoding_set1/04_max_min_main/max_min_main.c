@@ -14,7 +14,9 @@
  *
  * [测试样例]
  *   输入: 15 1 56 2 7 9 85 99 3 5
- *   输出: Largest: 99 | Smallest: 1
+ *   输出:
+ *     Largest: 99
+ *     Smallest: 1
  */
 
 #include <stdio.h>
