@@ -1,20 +1,49 @@
 /*
- * 真题来源: 电子科大 大一下《数据结构》iCoding 真题 #113 — 循环链表表示队列
- * 题型: B 类（数据结构函数题 — 结构体定义见 common.h，测试驱动见 harness.c）
+ * [大一下 #113] 循环链表表示队列 (B类)  [ds1_01_circular_queue]
  *
- * 题目描述:
- *   以带头结点的循环链表表示队列，仅设尾指针 *LQ（空队时 *LQ 指向头结点本身）。
- *   实现初始化、入队与出队三个操作。
+ * [题目描述]
+ *   假设以带头结点的循环链表表示队列，并且只设一个指针指向队尾元素结点（不设头指针），结构体定义见 common.h：
  *
- * 函数原型:
+ *   typedef int ElemType;
+ *
+ *   typedef struct _QueueNode {
+ *       ElemType data;
+ *       struct _QueueNode *next;
+ *   } LinkQueueNode, *LinkQueue;
+ *
+ *   请完成以下三个函数：
+ *   1. bool init_queue(LinkQueue *LQ); — 初始化队列，成功返回 true，失败返回 false；
+ *   2. bool enter_queue(LinkQueue *LQ, ElemType x); — 元素 x 入队，成功返回 true；
+ *   3. bool leave_queue(LinkQueue *LQ, ElemType *x); — 队头元素出队并写入 *x，队空返回
+ *     false。
+ *
+ * [已提供的结构体与接口 (common.h，请勿修改)]
+ *   #include <stdbool.h>
+ *
+ *   typedef int ElemType;
+ *
+ *   typedef struct _QueueNode {
+ *       ElemType data;
+ *       struct _QueueNode *next;
+ *   } LinkQueueNode, *LinkQueue;
+ *
  *   bool init_queue(LinkQueue *LQ);
  *   bool enter_queue(LinkQueue *LQ, ElemType x);
  *   bool leave_queue(LinkQueue *LQ, ElemType *x);
- 
- * 边界提示:
- *   当队列中**最后一个元素出队**（即出队结点 `front == *LQ`）时，必须将 `*LQ` 复位指向头结点 `head`，否则下次入队/判空将访问悬空指针崩溃！
- *   支持连续出空后再重新入队复用；队空时 `leave_queue` 返回 `false`。
- *   完整结构体与可用接口详见同目录 README.md 与 common.h。
+ *
+ * [实现要求]
+ *   采用带头结点的单向循环链表表示队列，且只设尾指针 *LQ（不设头指针）：
+ *   - 空队状态：(*LQ)->next == *LQ（*LQ 指向头结点本身）；
+ *   - 非空状态：*LQ 指向队尾元素结点，(*LQ)->next 为头结点，(*LQ)->next->next 为队头元素结点。
+ *
+ * [边界与坑点]
+ *   - 当队列中最后一个元素出队（即出队结点 front == *LQ）时，必须将 *LQ 复位指向头结点
+ *     head，否则下次入队/判空将访问悬空指针崩溃！
+ *   - 支持连续出空后再重新入队复用；队空时 leave_queue 返回 false。
+ *
+ * [测试样例]
+ *   输入: 5 | E 10 | E 20 | L | L | L
+ *   输出: 10 | 20 | EMPTY
  */
 
 #include <stdbool.h>
