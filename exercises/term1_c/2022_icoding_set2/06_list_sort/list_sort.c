@@ -1,20 +1,45 @@
 /*
- * 真题来源: 电子科大 C 语言 iCoding 往年真题 #171 — 链表-排序 (2022 套卷二)
- * 题型: B 类（iCoding 函数题 — 仅需补全核心函数，结构体与驱动见 common.h / harness.c）
+ * [大一上 #171] 链表-排序 list_sort (B类)  [s2_06_list_sort]
  *
- * 已知结构体（定义于 common.h）:
+ * [题目描述]
+ *   有带头结点链表类型定义如下（已置于 common.h）：
+ *
+ *   typedef struct node { // 链表结点类型定义
+ *       int data;
+ *       struct node *next;
+ *   } node;
+ *
+ *   typedef struct {      // 采用头结点模式的链表类型定义
+ *       node head;        // 哨兵头结点（不存储有效数据，首数据结点为 head.next）
+ *       int length;       // 链表长度（有效数据结点数量）
+ *   } mlist;
+ *
+ *   请采用排序算法（如冒泡排序）对链表进行升序排序，完成 void list_sort(mlist *L) 函数。
+ *
+ * [已提供的结构体与接口 (common.h，请勿修改)]
  *   typedef struct node {
  *       int data;
  *       struct node *next;
  *   } node;
+ *
  *   typedef struct {
- *       node head;   // 哨兵头结点，首数据结点为 head.next
- *       int length;  // 有效数据结点个数
+ *       node head;
+ *       int length;
  *   } mlist;
  *
- * 任务:
- *   实现 void list_sort(mlist *L)，将链表中所有数据结点按 data 升序排列。
- *   当链表为空或仅有 1 个结点时直接返回。
+ *   void list_sort(mlist *L);
+ *
+ * [实现要求]
+ *   mlist 采用带哨兵头结点结构：L->head 为哑头结点（不存有效数据，排序时绝对不能修改或参与比较），首数据结点是
+ *     L->head.next，共有 L->length 个有效数据结点。请将有效数据结点按 data 升序排列。
+ *
+ * [边界与坑点]
+ *   - L == NULL 或 L->length <= 1（空表 / 单结点）直接返回；
+ *   - 含负数和重复元素的序列需正确升序排列。
+ *
+ * [测试样例]
+ *   输入: 10 | 23 65 98 15 49 22 31 70 68 84
+ *   输出: 15 22 23 31 49 65 68 70 84 98
  */
 
 #include <stddef.h>

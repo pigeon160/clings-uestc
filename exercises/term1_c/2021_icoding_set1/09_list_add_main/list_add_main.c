@@ -1,17 +1,28 @@
 /*
- * 真题来源: 电子科大 C 语言 iCoding 往年真题 #141 — 链表-添加数据 (2021 套卷一)
- * 题型: A 类（标准 I/O 编程题 — struct node 与 add_list 已在 common.h / provided.c 中提供）
+ * [大一上 #141] 链表-添加数据 main (A类)  [s1_09_list_add_main]
  *
- * 题目描述:
- *   编写 main 函数，提示输入 3 个整数，依次调用 add_list 头插到链表中，
- *   每次添加后输出 "(*first).value = %d\n"，最后释放链表内存。
+ * [题目描述]
+ *   编写 main 函数，输入 3 个整数，调用 add_list 函数将这 3
+ *     个整数按顺序头插添加到链表中，每次添加后在屏幕上显示新添加结点的值。
  *
- * 样例:
+ * [已提供的结构体与接口 (common.h，请勿修改)]
+ *   struct node {
+ *       int value;
+ *       struct node *next;
+ *   };
+ *
+ *   struct node *add_list(struct node *list, int n);
+ *
+ * [实现要求]
+ *   先输出提示语 Enter 3 integers: （冒号后 1 个空格，不换行），再依次读入 3 个整数调用 add_list
+ *     头插，每次插入后输出一行 (*first).value = %d\n，最后释放链表内存。
+ *
+ * [边界与坑点]
+ *   - 输入可能包含负数、0、跨行分隔输入及 int 极值。
+ *
+ * [测试样例]
  *   输入: 10 20 30
- *   输出:
- *     Enter 3 integers: (*first).value = 10
- *     (*first).value = 20
- *     (*first).value = 30
+ *   输出: Enter 3 integers: (*first).value = 10 | (*first).value = 20 | (*first).value = 30
  */
 
 #include <stdio.h>

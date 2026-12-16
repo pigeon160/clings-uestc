@@ -1,23 +1,36 @@
 /*
- * 真题来源: 电子科大 C 语言 iCoding 往年真题 #193 — 键值对数组排序 (2022 期末套卷)
- * 题型: B 类（iCoding 函数题 — 仅需补全核心函数，结构体与驱动见 common.h / harness.c）
+ * [大一上 #193] 键值对数组排序 sort_kv (B类)  [s3_06_sort_kv]
  *
- * 已知结构体（定义于 common.h）:
+ * [题目描述]
+ *   键值对结构体定义如下（已置于 common.h）：
+ *
+ *   typedef struct {
+ *       char key[30];  // 用字符串表示的键（无重复）
+ *       int value;     // 对应的整数值
+ *   } pair;
+ *
+ *   请补全排序函数，利用冒泡排序法按照 key 的字典序对长度为 n 的数组 kv 进行升序排序：
+ *
+ *   void sort_kv(pair kv[], int n);
+ *
+ * [已提供的结构体与接口 (common.h，请勿修改)]
  *   typedef struct {
  *       char key[30];
  *       int value;
  *   } pair;
  *
- * 任务:
- *   利用冒泡排序法，按 key 的字典序（strcmp）对长度为 n 的数组 kv 进行升序排序。
- *
- * 函数原型:
  *   void sort_kv(pair kv[], int n);
- 
- * 边界提示:
- *   `n = 0` 或 `n = 1` 时直接保持原样；
- *   区分大小写 ASCII 字典序（如 `'A' < 'a'`）。
- *   完整结构体与可用接口详见同目录 README.md 与 common.h。
+ *
+ * [实现要求]
+ *   利用冒泡排序，按照结构体成员 key 的字典序（strcmp）对长度为 n 的 kv 数组升序排序（value 随结构体一起交换）。
+ *
+ * [边界与坑点]
+ *   - n = 0 或 n = 1 时直接保持原样；
+ *   - 区分大小写 ASCII 字典序（如 'A' < 'a'）。
+ *
+ * [测试样例]
+ *   输入: 5 | pear 30 | apple 100 | pineapple 20 | orange 80 | durian 10
+ *   输出: (apple=>100)(durian=>10)(orange=>80)(pear=>30)(pineapple=>20)
  */
 
 #include <string.h>

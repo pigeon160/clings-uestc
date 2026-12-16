@@ -1,18 +1,18 @@
 /*
- * 真题来源: 电子科大 C 语言 iCoding 往年真题 #139 — 交换姓和名（三） (2021 套卷一)
- * 题型: A 类（标准 I/O 编程题 — read_line / reverse_name 已在 provided.c 中实现）
+ * [大一上 #139] 交换姓和名 main (A类)  [s1_07_reverse_name_main]
  *
- * 题目描述:
- *   编写 main 函数，调用 read_line 读入一行英文“名 姓”，调用 reverse_name
- *   转换后打印输出结果。
+ * [题目描述]
+ *   编写 main 函数，用 read_line 函数读入用户输入的一行英文「名 姓」，然后调用 reverse_name 函数进行姓名互换，最后在
+ *     main 函数中打印变化后的结果。
  *
- * 输入格式:
- *   一行英文“名 姓”（首尾及中间可能含多余空格）。
+ * [实现要求]
+ *   无需打印输入提示语。调用 provided.c 中的 read_line 与 reverse_name 读入一行并输出转换后的结果（末尾换行）。
  *
- * 输出格式:
- *   转换后的 "Last, F." 并换行。
+ * [边界与坑点]
+ *   - 注意传给 read_line(name, n) 的 n 应不超过 sizeof(name) - 1，为 '\0' 留出 1 字节；
+ *   - 兼容输入末尾没有换行符直接 EOF 的情况。
  *
- * 样例:
+ * [测试样例]
  *   输入: William Clinton
  *   输出: Clinton, W.
  */
