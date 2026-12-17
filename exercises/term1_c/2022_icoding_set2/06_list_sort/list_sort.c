@@ -27,6 +27,7 @@
  *       int length;
  *   } mlist;
  *
+ *   // [待实现] 对带头结点的单链表 L 按 data 升序排序
  *   void list_sort(mlist *L);
  *
  * [实现要求]

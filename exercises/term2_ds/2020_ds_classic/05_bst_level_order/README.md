@@ -29,6 +29,7 @@ typedef struct node {
     struct node *left, *right;
 } node, *tree;
 
+// [待实现] 按 keys[0..n-1] 依次插入构建 BST，并按层次遍历输出结果
 void check_tree_level_visit(int keys[], int n);
 ```
 

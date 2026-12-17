@@ -11,6 +11,7 @@
  *       struct node *next;
  *   };
  *
+ *   // [已提供] 申请新节点存 n 并头插到 list 前端，返回新的表头指针
  *   struct node *add_list(struct node *list, int n);
  *
  * [实现要求]

@@ -28,6 +28,7 @@
  *       int data[CAPACITY];
  *   } list;
  *
+ *   // [待实现] 判断顺序表 lst 是否非递减有序；是返回 1，否则返回 0
  *   int is_non_decreasing(list *lst);
  *
  * [实现要求]

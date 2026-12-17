@@ -11,6 +11,7 @@ typedef struct {
     unsigned len;
 } list;
 
+// [待实现] 统计带头结点单链表 La、Lb 公共尾部后缀的结点个数
 int list_shared(list *La, list *Lb);
 
 #endif

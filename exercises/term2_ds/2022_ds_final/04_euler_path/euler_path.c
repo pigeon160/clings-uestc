@@ -20,6 +20,7 @@
  *       int arcnum;
  *   } adjmatrix;
  *
+ *   // [待实现] 判断邻接矩阵表示的无向图 G 是否存在欧拉路径；存在返回 true，否则返回 false
  *   bool if_eulerpath(adjmatrix *G);
  *
  * [实现要求]

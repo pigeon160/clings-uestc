@@ -14,6 +14,7 @@
  *       int len;
  *   } list;
  *
+ *   // [待实现] 原地删除顺序表 L 中所有奇数，仅保留偶数并保持原有顺序，更新 L->len
  *   void keep_even(list *L);
  *
  * [实现要求]

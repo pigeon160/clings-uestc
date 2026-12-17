@@ -25,6 +25,7 @@
  *       int data[CAPACITY];
  *   } list;
  *
+ *   // [待实现] 原地删除顺序表 L 中所有值等于 value 的元素，并更新 L->len
  *   void del(list *L, int value);
  *
  * [实现要求]

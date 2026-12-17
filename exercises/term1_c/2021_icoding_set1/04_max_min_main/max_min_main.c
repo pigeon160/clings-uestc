@@ -4,6 +4,10 @@
  * [题目描述]
  *   编写 main 函数，要求用户输入 10 个整数存入数组，调用已预置的函数 max_min 找出数组中的最大值和最小值并输出。
  *
+ * [已提供的预置函数 (provided.c，请勿修改)]
+ *   // [已提供] 找出数组 a[0..n-1] 的最大值与最小值，分别存入 *max 和 *min
+ *   void max_min(int a[], int n, int *max, int *min);
+ *
  * [实现要求]
  *   无需打印输入提示语。直接调用 provided.c 中已实现的 max_min(a, 10, &max, &min)，输出两行：
  *   Largest: <最大值>\n

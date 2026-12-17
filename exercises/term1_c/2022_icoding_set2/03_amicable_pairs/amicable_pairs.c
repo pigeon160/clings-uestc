@@ -7,6 +7,10 @@
  *   已定义好函数 unsigned sum_of_factors(unsigned n);。请编写 main() 函数：从键盘输入一个正整数
  *     n（<= 20000），找出 1 ~ n 之间的所有亲密数对（按考场更正：仅要求 a <= n，对 b 不做限制）。
  *
+ * [已提供的预置函数 (provided.c，请勿修改)]
+ *   // [已提供] 计算正整数 n 的所有真因子（不含自身）之和
+ *   unsigned sum_of_factors(unsigned n);
+ *
  * [实现要求]
  *   读入正整数 n（1 <= n <= 20000），调用 provided.c 中的 sum_of_factors 找出满足 1 <= a <=
  *     n 且 a < b 的所有亲密数对 (a, b)。全部输出在同一行，格式为 (a,b)(c,d)...\n（数对之间没有空格）。
