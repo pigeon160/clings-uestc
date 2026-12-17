@@ -18,10 +18,6 @@
  * [边界与坑点]
  *   - 原字符串首尾和两个单词之间可能存在多个连续空格（如 "   Lloyd    Fosdick   " -> "Fosdick, L."）；
  *   - 单个字母的名与姓（如 "A B" -> "B, A."）。
- *
- * [测试样例]
- *   输入: William Clinton
- *   输出: Clinton, W.
  */
 
 #include <stdio.h>

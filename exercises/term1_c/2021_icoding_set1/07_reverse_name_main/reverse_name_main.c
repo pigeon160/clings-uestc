@@ -17,10 +17,6 @@
  * [边界与坑点]
  *   - 注意传给 read_line(name, n) 的 n 应不超过 sizeof(name) - 1，为 '\0' 留出 1 字节；
  *   - 兼容输入末尾没有换行符直接 EOF 的情况。
- *
- * [测试样例]
- *   输入: William Clinton
- *   输出: Clinton, W.
  */
 
 #include <stdio.h>

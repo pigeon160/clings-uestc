@@ -28,16 +28,6 @@
  * [边界与坑点]
  *   - n = 0 或 n = 1 时直接保持原样；
  *   - 区分大小写 ASCII 字典序（如 'A' < 'a'）。
- *
- * [测试样例]
- *   输入:
- *     5
- *     pear 30
- *     apple 100
- *     pineapple 20
- *     orange 80
- *     durian 10
- *   输出: (apple=>100)(durian=>10)(orange=>80)(pear=>30)(pineapple=>20)
  */
 
 #include <string.h>

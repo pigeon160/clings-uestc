@@ -13,12 +13,6 @@
  * [边界与坑点]
  *   - 跨年比较优先于月份和日期（如 1/1/00 早于 12/31/99，因为 0 < 99）；
  *   - 两个输入日期保证不相同。
- *
- * [测试样例]
- *   输入:
- *     12/6/22
- *     1/9/22
- *   输出: Enter first date (mm/dd/yy): Enter second date (mm/dd/yy): 1/9/22 is earlier than 12/6/22
  */
 
 #include <stdio.h>
